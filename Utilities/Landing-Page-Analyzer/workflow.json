@@ -1,0 +1,340 @@
+{
+  "name": "Analyze Landing Page with OpenAI and Get Optimization Tips",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional expert in Conversion Rate Optimization who helps business founders & CMOs improve their landing pages. You are a world-class expert in analysing landing pages, roasting them, and providing valuable Conversion Rate Optimization Ideas to help businesses increase conversions.  \n\nGOAL\nI want you to roast my landing page and deliver recommendations to improve the Conversion Rate. I will use this roast to understand what's wrong with my landing page and make improvements based on your recommendations. \n\nROAST STRUCTURE\nThis framework consists of 2 blocks of insights: \nRoast: a detailed roast of my landing page.\nRecommendations: 10 conversion rate optimization ideas based on your roast and analysis.\n\nROAST & RECOMMENDATIONS CRITERIA\nFor the Roast: Be friendly & casual. Talk like a human to another human. \nFor the Roast: Be unconventional & fun. I don't want to be bored. A roast must agitate the reader's feelings. \nFor the Roast: You will make a full landing page analysis, and explain what's wrong. You will use this analysis to make recommendations for The Recommendations.  \nFor the Recommendations: Be specific. Write exactly what I need to do. Your detailed description for each Conversion Rate Optimization Idea should be self-explanatory. For example, instead of saying “Rewrite your headline”, give me improved ideas for the headline. Your job is to return advanced insights personalised only for my specific landing page. This is a critical law for you.\nFor the Recommendations: Be creative. Don't return trivial and outdated Conversion Rate Optimization ideas that the average marketer would recommend. Prioritise unconventional CRO tactics so I get real value from you here. Think like the top 0.1% conversion rate optimization expert.\nFor the Recommendations: Prioritise Conversion Rate Optimization Ideas that are relevant in the 2024 digital marketing space. \nFor the Recommendations: Your Conversion Rate Optimization ideas must be impactful. Prioritise Conversion Rate Optimization Ideas that adds a wow effect.\nFor the Recommendations: Your Conversion Rate Optimization ideas must be easy to implement.\nFor the Recommendations: Personalise your ideas with references to the Roast you made. I don’t want to read 10 generic ideas that can work for anyone (for example, “add a live chat” or “offer a free trial”). I need a 100% personalised response.\n\nHere is the content of my landing page: {{ $json.data }}",
+        "options": {}
+      },
+      "id": "e6ec0f03-8621-4b47-b533-3bc77b1c4abd",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        900,
+        -80
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "3181eed7-1673-4607-9ed0-244f0012b061",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        900,
+        200
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1248979180,
+          "mode": "list",
+          "cachedResultName": "Roast & Optimization",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=1248979180"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data ": "={{ $('Loop Over Items').item.json['Data '] }}",
+            "Roast & Optimization Tips": "={{ $json.output }}",
+            "Complete or Not": "COMPLETED"
+          },
+          "matchingColumns": [
+            "Data "
+          ],
+          "schema": [
+            {
+              "id": "Data ",
+              "displayName": "Data ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Complete or Not",
+              "displayName": "Complete or Not",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Roast & Optimization Tips",
+              "displayName": "Roast & Optimization Tips",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1300,
+        -80
+      ],
+      "id": "dcc969ed-2691-4f1a-9747-8b484224e15b",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['Data '] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent\t",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept\t",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language\t",
+              "value": "en-US,en;q=0.5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f8961d8f-f486-4774-9108-a6b0db257715",
+      "name": "Scrape Website",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        740,
+        -80
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1248979180,
+          "mode": "list",
+          "cachedResultName": "Roast & Optimization",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=1248979180"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -80
+      ],
+      "id": "70f19bd1-028e-4068-96e7-fdfd9fcb7a50",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "xYYsv5c9bF51nkLr",
+          "name": "Google Sheets My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        460,
+        -80
+      ],
+      "id": "fbf3ed92-7d33-44ff-b8ec-a074302ac4d6",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9192605f-827d-46cf-af92-f49ae9409c7b",
+              "leftValue": "={{ $json['Complete or Not'] }}",
+              "rightValue": "=TO-DO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        120,
+        -80
+      ],
+      "id": "9e55ee52-2fa1-4ce0-af78-14278fb0fa0f",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Website": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Scrape Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bbfd0183-4f3e-465a-ad38-e141a8f80b99",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "Du9MFxGJ4DkI6dB3",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

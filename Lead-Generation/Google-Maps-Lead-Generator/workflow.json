@@ -1,0 +1,517 @@
+{
+  "name": "Generate Leads with Google Maps",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "30d2a644-d3f4-4b47-87bf-09ed5063b118",
+      "name": "When clicking \"Execute Workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        40,
+        380
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "66a51b76-5edd-40c5-b36d-76c67b217cc5",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        40,
+        20
+      ],
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/acts/lukaskrivka~google-maps-with-contact-details/run-sync-get-dataset-items?token=apify_api_...[REDACTED]",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"language\": \"en\",\n    \"locationQuery\": \"{{ $json.Place }}\",\n    \"maxCrawledPlacesPerSearch\": 5,\n    \"searchStringsArray\": [\n        \"{{ $json.Categories }}\"\n    ],\n    \"skipClosedPlaces\": false\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "83f53347-bafe-4024-8c72-933c430e762e",
+      "name": "Gmap",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        900,
+        260
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?gid=540963004#gid=540963004",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 540963004,
+          "mode": "list",
+          "cachedResultName": "Google Maps Categories",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=540963004"
+        },
+        "options": {}
+      },
+      "id": "c50bd36d-c62e-461c-a9f6-7ad78adf9a1b",
+      "name": "Sheet setup file",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        340,
+        260
+      ],
+      "executeOnce": true,
+      "typeVersion": 4.2,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35c89f09-23a5-4f24-8cba-2797dc57701d",
+              "name": "Categories",
+              "value": "={{ $json.Categories }}",
+              "type": "string"
+            },
+            {
+              "id": "e2e65244-867a-4774-87a1-670c17ca03b6",
+              "name": "Place",
+              "value": "={{ $json.Place }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "90ae5488-1003-4e84-a616-f52dcbe14ab3",
+      "name": "Set Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        640,
+        260
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?gid=2138286641#gid=2138286641",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2138286641,
+          "mode": "list",
+          "cachedResultName": "Result",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=2138286641"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title ": "={{ $json.Title }}",
+            "Price": "={{ $json.Price }}",
+            "CategoryName": "={{ $json.CategoryName }}",
+            "Address": "={{ $json.Address }}",
+            "Neighborhood": "={{ $json['Neighborhood '] }}",
+            "Street": "={{ $json.Street }}",
+            "City": "={{ $json.City }}",
+            "PostalCode": "={{ $json.PostalCode }}",
+            "State": "={{ $json.State }}",
+            "CountryCode": "={{ $json.CountryCode }}",
+            "Website": "={{ $json.Website }}",
+            "Phone": "={{ $json.Phone }}",
+            "ClaimThisBusiness": "={{ $json.ClaimThisBusiness }}",
+            "Location": "={{ $json.Location }}"
+          },
+          "matchingColumns": [
+            "PostalCode"
+          ],
+          "schema": [
+            {
+              "id": "Title ",
+              "displayName": "Title ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CategoryName",
+              "displayName": "CategoryName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Neighborhood",
+              "displayName": "Neighborhood",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Street",
+              "displayName": "Street",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PostalCode",
+              "displayName": "PostalCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "State",
+              "displayName": "State",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CountryCode",
+              "displayName": "CountryCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ClaimThisBusiness",
+              "displayName": "ClaimThisBusiness",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        260
+      ],
+      "id": "b2f4d36a-9d4f-4231-b6ff-227ad0149ffd",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8cf51061-19ce-42c0-b37a-80154f1dfb75",
+              "name": "Title",
+              "value": "={{ $json.body[0].title }}",
+              "type": "string"
+            },
+            {
+              "id": "2e9040e6-28ee-4d7f-bbad-509c04e7afa9",
+              "name": "Price",
+              "value": "={{ $json.body[0].price }}",
+              "type": "string"
+            },
+            {
+              "id": "a7085b1c-5cbe-4c19-9f5b-0e94f2ab6318",
+              "name": "CategoryName",
+              "value": "={{ $json.body[0].categoryName }}",
+              "type": "string"
+            },
+            {
+              "id": "78d23933-88af-4172-8689-9407fa93c737",
+              "name": "Address",
+              "value": "={{ $json.body[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "3967a71e-bac3-463a-b79f-e31dc601d7be",
+              "name": "Neighborhood ",
+              "value": "={{ $json.body[0].neighborhood }}",
+              "type": "string"
+            },
+            {
+              "id": "3524f27e-88b1-4d9a-9926-04ce438e321a",
+              "name": "Street",
+              "value": "={{ $json.body[0].street }}",
+              "type": "string"
+            },
+            {
+              "id": "41f6525a-989a-422c-acb4-cb5213bbcdfa",
+              "name": "City",
+              "value": "={{ $json.body[0].city }}",
+              "type": "string"
+            },
+            {
+              "id": "abd5a64f-b6f9-44e8-b90f-f7e523809e54",
+              "name": "PostalCode",
+              "value": "={{ $json.body[0].postalCode }}",
+              "type": "string"
+            },
+            {
+              "id": "0039296e-b105-4ba8-88ab-20eb18db8f2a",
+              "name": "State",
+              "value": "={{ $json.body[0].state }}",
+              "type": "string"
+            },
+            {
+              "id": "9bf6af7c-2bbe-45bf-8b19-1e144e0afead",
+              "name": "CountryCode",
+              "value": "={{ $json.body[0].countryCode }}",
+              "type": "string"
+            },
+            {
+              "id": "19ae5961-79b2-4036-ab3b-d1960606389f",
+              "name": "Website",
+              "value": "={{ $json.body[0].website }}",
+              "type": "string"
+            },
+            {
+              "id": "1acda932-5231-4b08-8485-2ff945a22981",
+              "name": "Phone",
+              "value": "={{ $json.body[0].phone }}",
+              "type": "string"
+            },
+            {
+              "id": "2a3a0132-5f47-413a-baab-fbf7aed98166",
+              "name": "ClaimThisBusiness",
+              "value": "={{ $json.body[0].claimThisBusiness }}",
+              "type": "string"
+            },
+            {
+              "id": "33d61424-f55f-4311-8971-25258f59646d",
+              "name": "Location",
+              "value": "={{ $json.body[0].location }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        260
+      ],
+      "id": "a0a8b80e-7548-4023-9767-0d410e4bf26e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "id": "01cb31db-8fe9-436d-89d1-6721eebbeb1f",
+      "name": "Run workflow every week",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        40,
+        200
+      ],
+      "typeVersion": 1.1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "When clicking \"Execute Workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Sheet setup file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmap": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet setup file": {
+      "main": [
+        [
+          {
+            "node": "Set Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Data": {
+      "main": [
+        [
+          {
+            "node": "Gmap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run workflow every week": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c517f718-cc45-4db2-bc83-3b373fbdb7b1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "B2N9ZaHxH1YvhDcd",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

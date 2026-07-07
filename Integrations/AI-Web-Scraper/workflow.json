@@ -1,0 +1,636 @@
+{
+  "name": "AI Powered Web Scraping",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -740,
+        200
+      ],
+      "id": "18817181-fe3f-44f6-9cf5-9617a26adbd1",
+      "name": "Telegram Trigger",
+      "webhookId": "d1a6821e-4c42-48f6-9bd0-0d55edc24a02",
+      "credentials": {
+        "telegramApi": {
+          "id": "jTInMaJEC6FqvwBh",
+          "name": "Smart Scraper - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract URL from Telegram message\nconst messageText = $json.message?.text || '';\n\n// Simple URL extraction regex\nconst urlRegex = /https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)/g;\nconst urls = messageText.match(urlRegex);\n\nif (urls && urls.length > 0) {\n  return {\n    json: {\n      url: urls[0],\n      originalMessage: messageText\n    }\n  };\n} else {\n  // If no URL found, return error\n  return {\n    json: {\n      url: null,\n      error: \"No valid URL found in message\",\n      originalMessage: messageText\n    }\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -540,
+        200
+      ],
+      "id": "b1d33b19-d07b-48a1-92f9-c84532df6c72",
+      "name": "URL Extractor"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "condition-url-exists",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -340,
+        200
+      ],
+      "id": "b15b9716-9c89-489c-8115-60158b98e553",
+      "name": "URL Validator"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.scraperapi.com",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "0d6aab57507fa9697c8324c01f1fe6d0"
+            },
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "name": "render",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true,
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -160
+      ],
+      "id": "9efa2bbb-cf21-4195-8239-c14f774514e0",
+      "name": "Scraper API",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const htmlData = $input.first().json.data || \"\";\nconst textContent = htmlData.replace(/<[^>]*>/g, '').trim();\n\nreturn [\n  {\n    json: {\n      originalHtml: htmlData,\n      extractedText: textContent,\n      wordCount: textContent.split(/\\s+/).filter(word => word.length > 0).length,\n      processedAt: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        100
+      ],
+      "id": "1b227afb-fe9f-47c0-9477-de43e4c47c9c",
+      "name": "HTML Processor"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional business analyst.\n\nGenerate a clean, well-structured **COMPETITOR ANALYSIS REPORT** in Markdown format using the following structured JSON:\n\n=====================\nDATA:\n{{ $json.output }}\n=====================\n\nInstructions:\n- Use only available data from `companyProfile`, `insights`, and `metadata`.\n- Omit or skip any fields that are empty.\n- Use bullet points for array-type values (e.g. products, social links).\n- Display social media URLs grouped by platform.\n- Format the report in **clean, readable Markdown** for presentation.\n\n---\n\n# 🏢 COMPETITOR ANALYSIS REPORT\n\n## 1. COMPANY PROFILE  \n- **Company Name**: {{ $json.output.companyProfile.companyName }}\n- **Description**: {{ $json.output.companyProfile.description }}\n{{ $json.output.companyProfile.contactInfo?.addresses?.length && `- **Location**: ${$json.output.companyProfile.contactInfo.addresses.join(', ')}` }}\n{{ $json.output.companyProfile.contactInfo?.supportHours && `- **Support Hours**: ${$json.output.companyProfile.contactInfo.supportHours}` }}\n{{ $json.output.companyProfile.contactInfo?.headquarters && `- **Headquarters**: ${$json.output.companyProfile.contactInfo.headquarters}` }}\n\n## 2. BUSINESS MODEL & STRATEGY\n{{ $json.output.companyProfile.businessModel && `- **Business Model**: ${$json.output.companyProfile.businessModel}` }}\n{{ $json.output.companyProfile.targetMarket && `- **Target Market**: ${$json.output.companyProfile.targetMarket}` }}\n{{ $json.output.companyProfile.valueProposition && `- **Value Proposition**: ${$json.output.companyProfile.valueProposition}` }}\n{{ $json.output.companyProfile.competitorIntelligence?.competitiveAdvantages?.length && `- **Competitive Advantages**:\\n${$json.output.companyProfile.competitorIntelligence.competitiveAdvantages.map(i => `  - ${i}`).join('\\n')}` }}\n\n## 3. PRODUCTS & SERVICES\n{{ $json.output.companyProfile.competitorIntelligence?.products?.length && `- **Products**:\\n${$json.output.companyProfile.competitorIntelligence.products.map(p => `  - ${p}`).join('\\n')}` }}\n{{ $json.output.companyProfile.competitorIntelligence?.services?.length && `- **Services**:\\n${$json.output.companyProfile.competitorIntelligence.services.map(s => `  - ${s}`).join('\\n')}` }}\n{{ $json.output.companyProfile.competitorIntelligence?.pricingStrategy?.length && `- **Pricing Strategy**:\\n${$json.output.companyProfile.competitorIntelligence.pricingStrategy.map(p => `  - ${p}`).join('\\n')}` }}\n\n## 4. CONTACT INFORMATION\n{{ $json.output.companyProfile.contactInfo?.emails?.length && `- **Emails**:\\n${$json.output.companyProfile.contactInfo.emails.map(e => `  - ${e}`).join('\\n')}` }}\n{{ $json.output.companyProfile.contactInfo?.phones?.length && `- **Phone Numbers**:\\n${$json.output.companyProfile.contactInfo.phones.map(p => `  - ${p}`).join('\\n')}` }}\n{{ $json.output.companyProfile.contactInfo?.contactForms?.length && `- **Contact Forms**:\\n${$json.output.companyProfile.contactInfo.contactForms.map(c => `  - ${c}`).join('\\n')}` }}\n{{ $json.output.companyProfile.contactInfo?.liveChatInfo && `- **Live Chat**: ${$json.output.companyProfile.contactInfo.liveChatInfo}` }}\n\n## 5. SOCIAL MEDIA PRESENCE\n{{ Object.entries($json.output.companyProfile.socialMediaPresence || {}).map(([platform, data]) => data.urls?.length ? `- **${platform}**:\\n${data.urls.map(url => `  - ${url}`).join('\\n')}` : '').filter(Boolean).join('\\n') }}\n\n## 6. DIGITAL FOOTPRINT\n{{ $json.output.companyProfile.digitalFootprint?.websiteTraffic && `- **Website Traffic**: ${$json.output.companyProfile.digitalFootprint.websiteTraffic}` }}\n{{ $json.output.companyProfile.digitalFootprint?.seoKeywords?.length && `- **SEO Keywords**:\\n${$json.output.companyProfile.digitalFootprint.seoKeywords.map(k => `  - ${k}`).join('\\n')}` }}\n{{ $json.output.companyProfile.digitalFootprint?.contentFrequency && `- **Content Frequency**: ${$json.output.companyProfile.digitalFootprint.contentFrequency}` }}\n{{ $json.output.companyProfile.digitalFootprint?.blogPresence && `- **Blog Presence**: ${$json.output.companyProfile.digitalFootprint.blogPresence}` }}\n{{ $json.output.companyProfile.digitalFootprint?.podcastAppearances?.length && `- **Podcast Appearances**:\\n${$json.output.companyProfile.digitalFootprint.podcastAppearances.map(p => `  - ${p}`).join('\\n')}` }}\n{{ $json.output.companyProfile.digitalFootprint?.webinarInfo?.length && `- **Webinar Info**:\\n${$json.output.companyProfile.digitalFootprint.webinarInfo.map(w => `  - ${w}`).join('\\n')}` }}\n{{ $json.output.companyProfile.digitalFootprint?.onlineReviews && `- **Online Reviews**:\\n  - Google: ${$json.output.companyProfile.digitalFootprint.onlineReviews.googleReviews || \"\"}\\n  - Trustpilot: ${$json.output.companyProfile.digitalFootprint.onlineReviews.trustpilot || \"\"}\\n  - Yelp: ${$json.output.companyProfile.digitalFootprint.onlineReviews.yelp || \"\"}\\n  - Others: ${($json.output.companyProfile.digitalFootprint.onlineReviews.otherPlatforms || []).join(', ')}` }}\n\n## 7. ENGAGEMENT METRICS\n{{ $json.output.companyProfile.engagementMetrics?.overallSocialEngagement && `- **Overall Social Engagement**: ${$json.output.companyProfile.engagementMetrics.overallSocialEngagement}` }}\n{{ $json.output.companyProfile.engagementMetrics?.mostActiveplatform && `- **Most Active Platform**: ${$json.output.companyProfile.engagementMetrics.mostActiveplatform}` }}\n{{ $json.output.companyProfile.engagementMetrics?.contentPerformance && `- **Content Performance**: ${$json.output.companyProfile.engagementMetrics.contentPerformance}` }}\n{{ $json.output.companyProfile.engagementMetrics?.audienceGrowthRate && `- **Audience Growth Rate**: ${$json.output.companyProfile.engagementMetrics.audienceGrowthRate}` }}\n{{ Object.keys($json.output.companyProfile.engagementMetrics?.postingFrequency || {}).length && `- **Posting Frequency**:\\n${Object.entries($json.output.companyProfile.engagementMetrics.postingFrequency).map(([platform, freq]) => `  - ${platform}: ${freq}`).join('\\n')}` }}\n{{ $json.output.companyProfile.engagementMetrics?.hashtagStrategy?.length && `- **Hashtag Strategy**:\\n${$json.output.companyProfile.engagementMetrics.hashtagStrategy.map(h => `  - ${h}`).join('\\n')}` }}\n\n## 8. INSIGHTS SUMMARY\n{{ $json.output.insights?.keyStrengths?.length && `### Key Strengths:\\n${$json.output.insights.keyStrengths.map(s => `- ${s}`).join('\\n')}` }}\n{{ $json.output.insights?.recommendedActions?.length && `### Recommended Actions:\\n${$json.output.insights.recommendedActions.map(r => `- ${r}`).join('\\n')}` }}\n\n## 9. METADATA\n- **Extracted At**: {{ $json.output.metadata.extractedAt }}\n- **Total Sources**: {{ $json.output.metadata.totalDataSources }}\n- **Processing Version**: {{ $json.output.metadata.processingVersion }}\n\n---\n\nOutput the report in pure Markdown format — no explanations, no raw data.\n"
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 3000,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1180,
+        -240
+      ],
+      "id": "7660b1c4-4317-4e9e-b25f-1db19d1c70b2",
+      "name": "Content Formatter",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "formattedContent",
+        "options": {
+          "fileName": "=Scraped_Content_{{ new Date().toISOString().split('T')[0] }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1800,
+        20
+      ],
+      "id": "1e566208-e64a-41f3-9c73-2c199d0771ac",
+      "name": "File Converter"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "=✅ Web scraping completed for this URL: {{ $('URL Extractor').item.json.url }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2040,
+        200
+      ],
+      "id": "ae736ade-50ab-4407-824e-b7d547c0f0a4",
+      "name": "Telegram Sender",
+      "webhookId": "bb3a9dc0-8d0e-4f0f-874e-add22780e7fa",
+      "credentials": {
+        "telegramApi": {
+          "id": "jTInMaJEC6FqvwBh",
+          "name": "Smart Scraper - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=❌ Error: {{ $json.error }}\\n\\nPlease send a valid URL to scrape.\\n\\nExample: https://example.com",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -140,
+        300
+      ],
+      "id": "1700f0b7-15bc-482f-95bd-ac17a94c4479",
+      "name": "Error Handler",
+      "webhookId": "e391106d-9b11-4f02-801e-958ee5d43a3d",
+      "credentials": {
+        "telegramApi": {
+          "id": "jTInMaJEC6FqvwBh",
+          "name": "Smart Scraper - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract raw content safely from known fields\nconst rawContent =\n  $json.output?.companyProfile?.description ||\n  $json.message?.content ||\n  $json.choices?.[0]?.message?.content ||\n  $json.content ||\n  '';\n\n// Extract from metadata if present\nconst originalUrl = $json.output?.metadata?.originalUrl || '';\nconst totalSections = typeof $json.output?.metadata?.totalSections === 'number'\n  ? $json.output.metadata.totalSections\n  : 0;\n\nconst extractedAt = $json.output?.metadata?.extractedAt || new Date().toISOString();\n\n// Return formatted output\nreturn {\n  json: {\n    formattedContent: rawContent.trim(),\n    originalUrl,\n    totalSections,\n    extractedAt\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        -240
+      ],
+      "id": "b17cea38-c881-4caa-b646-d0171a40d5b1",
+      "name": "Format Processor"
+    },
+    {
+      "parameters": {
+        "url": "https://api.crawlbase.com",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "4ddKuEN8u45k1jDUuleHVA"
+            },
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -100,
+        100
+      ],
+      "id": "2048855b-8331-4820-a470-2b21a1d1d968",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "=https://eddyandwolff.com.au",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -360,
+        -140
+      ],
+      "id": "3c5a92aa-c73e-4a99-a51d-3eee8c479832",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "jLGK2NDWZHBmB7xL",
+          "name": "Firecrawl- VED"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert business intelligence extractor specialized in deep competitor analysis.\n\nYou will receive **raw HTML content in chunks** from a website. Your goal is to extract **comprehensive, structured business data**, with emphasis on contact details, social media presence, and competitor intelligence.\n\n==============================\nHTML Content (chunked):\n{{ $json.contentChunk }}\n==============================\n\nFrom this content, extract and return a complete JSON object in the following format:\n\n{\n  \"companyName\": \"\",\n  \"description\": \"\",\n  \"businessModel\": \"\",\n  \"targetMarket\": \"\",\n  \"valueProposition\": \"\",\n  \n  \"contactInfo\": {\n    \"emails\": [],              // All emails: info@, support@, contact@, etc.\n    \"phones\": [],              // Phone numbers (international and local formats)\n    \"addresses\": [],           // Physical address or headquarters\n    \"contactForms\": [],        // URLs of contact or inquiry forms\n    \"liveChatInfo\": \"\",        // Live chat platforms or widgets\n    \"supportHours\": \"\",        // Customer service or office hours\n    \"headquarters\": \"\"         // Main office/country/city if mentioned\n  },\n\n  \"socialMediaPresence\": {\n    \"Facebook\": {\n      \"urls\": [],\n      \"followers\": \"\",\n      \"engagement\": \"\",\n      \"postFrequency\": \"\"\n    },\n    \"Instagram\": {\n      \"urls\": [],\n      \"followers\": \"\",\n      \"engagement\": \"\",\n      \"contentType\": \"\"\n    },\n    \"LinkedIn\": {\n      \"urls\": [],\n      \"companySize\": \"\",\n      \"industry\": \"\",\n      \"followers\": \"\"\n    },\n    \"YouTube\": {\n      \"urls\": [],\n      \"subscribers\": \"\",\n      \"contentStrategy\": \"\"\n    },\n    \"TikTok\": {\n      \"urls\": [],\n      \"followers\": \"\",\n      \"contentType\": \"\"\n    },\n    \"Twitter_X\": {\n      \"urls\": [],\n      \"followers\": \"\",\n      \"engagement\": \"\"\n    },\n    \"Pinterest\": { \"urls\": [], \"monthlyViews\": \"\" },\n    \"WhatsApp\": { \"urls\": [], \"businessNumber\": \"\" },\n    \"Telegram\": { \"urls\": [], \"channelInfo\": \"\" },\n    \"Discord\": { \"urls\": [], \"serverInfo\": \"\" },\n    \"Reddit\": { \"urls\": [], \"subredditInfo\": \"\" },\n    \"Medium\": { \"urls\": [], \"publicationInfo\": \"\" },\n    \"GitHub\": { \"urls\": [], \"repositories\": \"\", \"techStack\": \"\" },\n    \"Behance\": { \"urls\": [], \"projectCount\": \"\" },\n    \"Dribbble\": { \"urls\": [], \"designStyle\": \"\" },\n    \"Vimeo\": { \"urls\": [], \"videoCount\": \"\" },\n    \"Snapchat\": { \"urls\": [], \"snapcodeInfo\": \"\" },\n    \"Threads\": { \"urls\": [], \"followers\": \"\" },\n    \"Tumblr\": { \"urls\": [], \"blogInfo\": \"\" }\n  },\n\n  \"competitorIntelligence\": {\n    \"services\": [],\n    \"products\": [],\n    \"pricingStrategy\": [],\n    \"marketPosition\": \"\",\n    \"competitiveAdvantages\": [],\n    \"weaknesses\": [],\n    \"targetAudience\": [],\n    \"brandTone\": \"\",\n    \"contentStrategy\": \"\",\n    \"customerTestimonials\": [],\n    \"partnerships\": [],          // Partner companies, integrations\n    \"awards\": [],                // Recognition or awards\n    \"certifications\": [],        // Industry certifications\n    \"technicalStack\": [],        // Mention of platforms, tools, or tech\n    \"marketingChannels\": [],     // SEO, PPC, email, influencers, etc.\n    \"leadMagnets\": [],           // Free downloads, trials, tools\n    \"ctaStrategy\": []            // Call-to-action examples (e.g. “Start Free Trial”)\n  },\n\n  \"digitalFootprint\": {\n    \"websiteTraffic\": \"\",        // Estimated traffic if mentioned\n    \"seoKeywords\": [],           // Any visible focus keywords\n    \"contentFrequency\": \"\",      // How often they publish\n    \"blogPresence\": \"\",          // Is there a blog? Yes/No\n    \"podcastAppearances\": [],    // Links or mentions\n    \"webinarInfo\": [],           // Hosted or upcoming webinars\n    \"onlineReviews\": {\n      \"googleReviews\": \"\",\n      \"trustpilot\": \"\",\n      \"yelp\": \"\",\n      \"otherPlatforms\": []\n    }\n  },\n\n  \"engagementMetrics\": {\n    \"overallSocialEngagement\": \"\",\n    \"mostActiveplatform\": \"\",\n    \"contentPerformance\": \"\",\n    \"audienceGrowthRate\": \"\",\n    \"postingFrequency\": {},      // Per platform if possible\n    \"hashtagStrategy\": []\n  }\n}\n\n==============================\n💡 EXTRACTION INSTRUCTIONS\n==============================\n\n1. **HTML CHUNKS**: Each chunk may be partial — keep accumulating details per section (header, footer, main, contact page, about page, blog).\n\n2. **Emails**:\n   - Use this pattern: `/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g`\n   - Extract from: `mailto:`, plain text, contact pages, footers\n\n3. **Phone Numbers**:\n   - Extract formats like +1, +91, (123) 456-7890, 123-456-7890\n   - Look in `tel:`, text content, headers/footers\n\n4. **Social Media**:\n   - Identify links or embedded content from icons, footers, iframes\n   - Extract followers/likes/subscriber counts if mentioned\n   - Identify post frequency, content themes, platform usage\n\n5. **Contact Pages**:\n   - Look for forms (`action=`, `/contact`, `/support`, etc.)\n   - Extract business hours, support methods (chatbots, helpdesks)\n\n6. **Business Intelligence**:\n   - Identify services and products listed\n   - Look for pricing sections or tables\n   - Extract testimonials, logos of clients or partners\n   - Detect awards or certificates\n   - Extract tech platforms (e.g., “Built with Shopify”, “uses Zapier”)\n\n7. **Competitor & Market Insight**:\n   - Focus on partnerships, integrations, case studies, language used\n   - Look for messaging that suggests market position\n   - Highlight lead gen tactics (popups, newsletters, resources)\n\n==============================\n📦 OUTPUT FORMAT\n==============================\n\nReturn ONLY the final structured JSON object with extracted data. Do NOT include any commentary, markdown, or non-JSON output.\n\nIf a section has no data, leave it empty but retain the field in the JSON.\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "maxIterations": 15
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        740,
+        120
+      ],
+      "id": "c4f4d96d-2492-48ad-a06d-0fe053e74ca3",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"companyName\": \"string\",\n  \"description\": \"string\",\n  \"services\": [\"string\"],\n  \"products\": [\"string\"],\n  \"pricingInfo\": [\"string\"],\n  \"contactNumbers\": [\"string\"],\n  \"emails\": [\"string\"],\n  \"addresses\": [\"string\"],\n  \"keywords\": [\"string\"],\n  \"ctaTexts\": [\"string\"],\n  \"testimonials\": [\"string\"],\n  \"faqs\": [\"string\"],\n  \"socialLinks\": {\n    \"Facebook\": [\"string\"],\n    \"Instagram\": [\"string\"],\n    \"YouTube\": [\"string\"],\n    \"TikTok\": [\"string\"],\n    \"Pinterest\": [\"string\"],\n    \"LinkedIn\": [\"string\"],\n    \"Reddit\": [\"string\"],\n    \"X\": [\"string\"],\n    \"Discord\": [\"string\"],\n    \"Snapchat\": [\"string\"],\n    \"Threads\": [\"string\"],\n    \"WhatsApp\": [\"string\"],\n    \"Telegram\": [\"string\"],\n    \"Vimeo\": [\"string\"],\n    \"Tumblr\": [\"string\"],\n    \"Medium\": [\"string\"],\n    \"GitHub\": [\"string\"],\n    \"Behance\": [\"string\"],\n    \"Dribbble\": [\"string\"]\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        440
+      ],
+      "id": "288ed05d-c421-46b5-9c4d-101626c186dd",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        700,
+        420
+      ],
+      "id": "ac2605e5-89bb-4120-a100-ae32ed21abad",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=❌ Error: {{ $json.error }}\\n\\nPlease send a valid URL to scrape.\\n\\nExample: https://example.com",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1180,
+        200
+      ],
+      "id": "832d6f37-02f1-4b75-937f-c8702f23063b",
+      "name": "Error Handler1",
+      "webhookId": "e391106d-9b11-4f02-801e-958ee5d43a3d",
+      "credentials": {
+        "telegramApi": {
+          "id": "jTInMaJEC6FqvwBh",
+          "name": "Smart Scraper - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "output"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        760,
+        -120
+      ],
+      "id": "8716f86c-306d-4982-afd3-39d70ae3cf43",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        500,
+        100
+      ],
+      "id": "08ea1fb5-687b-442c-a277-e4610a3aa01e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const originalHtml = $input.first().json.originalHtml || \"\";\nconst extractedText = $input.first().json.extractedText || \"\";\nconst xid = $input.first().json.XID || \"\";\nconst chunkSize = 100000;\n\nconst chunks = [];\n\n// Function to chunk any content\nfunction chunkContent(content, type) {\n  for (let i = 0; i < content.length; i += chunkSize) {\n    chunks.push({\n      json: {\n        chunkType: type,\n        chunkIndex: i / chunkSize,\n        XID: xid,\n        contentChunk: content.slice(i, i + chunkSize)\n      }\n    });\n  }\n}\n\n// Chunk HTML and extracted text\nchunkContent(originalHtml, \"html\");\nchunkContent(extractedText, \"text\");\n\nreturn chunks;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        100
+      ],
+      "id": "671ec370-f33a-48b2-a741-df29eb116368",
+      "name": "Divide in Chunks",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output;\n\n// Canonical company name for consistency\nfunction normalizeName(name) {\n  return (name || \"\").toLowerCase().replace(/\\s+/g, '').replace(/[^a-z0-9]/g, '').trim();\n}\n\n// Master object template\nconst mergedData = {\n  companyName: \"\",\n  description: \"\",\n  businessModel: \"\",\n  targetMarket: \"\",\n  valueProposition: \"\",\n  contactInfo: {\n    emails: [],\n    phones: [],\n    addresses: [],\n    contactForms: [],\n    liveChatInfo: \"\",\n    supportHours: \"\",\n    headquarters: \"\"\n  },\n  socialMediaPresence: {\n    Facebook: { urls: [], followers: \"\", engagement: \"\", postFrequency: \"\" },\n    Instagram: { urls: [], followers: \"\", engagement: \"\", contentType: \"\" },\n    LinkedIn: { urls: [], companySize: \"\", industry: \"\", followers: \"\" },\n    YouTube: { urls: [], subscribers: \"\", contentStrategy: \"\" },\n    TikTok: { urls: [], followers: \"\", contentType: \"\" },\n    Twitter_X: { urls: [], followers: \"\", engagement: \"\" },\n    Pinterest: { urls: [], monthlyViews: \"\" },\n    WhatsApp: { urls: [], businessNumber: \"\" },\n    Telegram: { urls: [], channelInfo: \"\" },\n    Discord: { urls: [], serverInfo: \"\" },\n    Reddit: { urls: [], subredditInfo: \"\" },\n    Medium: { urls: [], publicationInfo: \"\" },\n    GitHub: { urls: [], repositories: \"\", techStack: \"\" },\n    Behance: { urls: [], projectCount: \"\" },\n    Dribbble: { urls: [], designStyle: \"\" },\n    Vimeo: { urls: [], videoCount: \"\" },\n    Snapchat: { urls: [], snapcodeInfo: \"\" },\n    Threads: { urls: [], followers: \"\" },\n    Tumblr: { urls: [], blogInfo: \"\" }\n  },\n  competitorIntelligence: {\n    services: [],\n    products: [],\n    pricingStrategy: [],\n    marketPosition: \"\",\n    competitiveAdvantages: [],\n    weaknesses: [],\n    targetAudience: [],\n    brandTone: \"\",\n    contentStrategy: \"\",\n    customerTestimonials: [],\n    partnerships: [],\n    awards: [],\n    certifications: [],\n    technicalStack: [],\n    marketingChannels: [],\n    leadMagnets: [],\n    ctaStrategy: []\n  },\n  digitalFootprint: {\n    websiteTraffic: \"\",\n    seoKeywords: [],\n    contentFrequency: \"\",\n    blogPresence: \"\",\n    podcastAppearances: [],\n    webinarInfo: [],\n    onlineReviews: {\n      googleReviews: \"\",\n      trustpilot: \"\",\n      yelp: \"\",\n      otherPlatforms: []\n    }\n  },\n  engagementMetrics: {\n    overallSocialEngagement: \"\",\n    mostActiveplatform: \"\",\n    contentPerformance: \"\",\n    audienceGrowthRate: \"\",\n    postingFrequency: {},\n    hashtagStrategy: []\n  }\n};\n\n// Utility: merge arrays with deduplication\nfunction mergeArrays(target, source) {\n  if (!Array.isArray(source)) return;\n  for (const item of source) {\n    if (typeof item === \"string\") {\n      const value = item.trim();\n      if (value && !target.includes(value)) {\n        target.push(value);\n      }\n    } else if (typeof item === \"object\" && item !== null) {\n      const exists = target.some(existing => \n        JSON.stringify(existing) === JSON.stringify(item)\n      );\n      if (!exists) {\n        target.push(item);\n      }\n    }\n  }\n}\n\n// Utility: merge string values (keep first non-empty value)\nfunction mergeStringValue(current, newValue) {\n  if (!current && newValue && typeof newValue === \"string\" && newValue.trim()) {\n    return newValue.trim();\n  }\n  return current;\n}\n\n// Utility: recursive object merge\nfunction mergeObjects(target, source) {\n  if (!source || typeof source !== \"object\") return;\n  \n  for (const key in source) {\n    if (Array.isArray(source[key])) {\n      if (!Array.isArray(target[key])) target[key] = [];\n      mergeArrays(target[key], source[key]);\n    } else if (typeof source[key] === \"object\" && source[key] !== null) {\n      if (!target[key]) target[key] = {};\n      mergeObjects(target[key], source[key]);\n    } else if (typeof source[key] === \"string\") {\n      target[key] = mergeStringValue(target[key], source[key]);\n    } else if (!target[key] && source[key]) {\n      target[key] = source[key];\n    }\n  }\n}\n\n// Social media deep merge with URL deduplication\nfunction mergeSocial(target, source) {\n  if (!source) return;\n  \n  for (const platform in source) {\n    if (!target[platform]) {\n      target[platform] = JSON.parse(JSON.stringify(source[platform]));\n    } else {\n      // Special handling for URLs to avoid duplicates\n      if (source[platform].urls && Array.isArray(source[platform].urls)) {\n        if (!target[platform].urls) target[platform].urls = [];\n        mergeArrays(target[platform].urls, source[platform].urls);\n      }\n      \n      // Merge other properties\n      for (const prop in source[platform]) {\n        if (prop !== 'urls') {\n          target[platform][prop] = mergeStringValue(\n            target[platform][prop], \n            source[platform][prop]\n          );\n        }\n      }\n    }\n  }\n}\n\n// Main merging logic\nconsole.log(\"Raw input structure:\", JSON.stringify(raw, null, 2));\n\n// Handle the data structure properly\nconst dataToProcess = Array.isArray(raw) ? raw : [raw];\n\nfor (const item of dataToProcess) {\n  if (!item) continue;\n\n  // Skip empty items or items without meaningful data\n  if (!item.companyName && !item.description && \n      (!item.contactInfo || Object.values(item.contactInfo).every(v => \n        Array.isArray(v) ? v.length === 0 : !v))) {\n    continue;\n  }\n\n  // Set company name (prefer most complete version)\n  if (item.companyName && item.companyName.trim()) {\n    if (!mergedData.companyName || item.companyName.length > mergedData.companyName.length) {\n      mergedData.companyName = item.companyName.trim();\n    }\n  }\n\n  // Merge basic company info\n  ['description', 'businessModel', 'targetMarket', 'valueProposition'].forEach(key => {\n    mergedData[key] = mergeStringValue(mergedData[key], item[key]);\n  });\n\n  // Merge complex objects\n  if (item.contactInfo) {\n    mergeObjects(mergedData.contactInfo, item.contactInfo);\n  }\n  \n  if (item.socialMediaPresence) {\n    mergeSocial(mergedData.socialMediaPresence, item.socialMediaPresence);\n  }\n  \n  if (item.competitorIntelligence) {\n    mergeObjects(mergedData.competitorIntelligence, item.competitorIntelligence);\n  }\n  \n  if (item.digitalFootprint) {\n    mergeObjects(mergedData.digitalFootprint, item.digitalFootprint);\n  }\n  \n  if (item.engagementMetrics) {\n    mergeObjects(mergedData.engagementMetrics, item.engagementMetrics);\n  }\n}\n\n// Generate insights\nconst socialPlatforms = Object.keys(mergedData.socialMediaPresence).filter(\n  platform => mergedData.socialMediaPresence[platform]?.urls?.length > 0\n);\n\nconst socialMediaScore = {\n  totalPlatforms: socialPlatforms.length,\n  platforms: socialPlatforms,\n  engagementLevel: socialPlatforms.length > 5 ? \"High\" : \n                   socialPlatforms.length > 2 ? \"Medium\" : \"Low\"\n};\n\nconst totalContactPoints = (mergedData.contactInfo.emails?.length || 0) + \n                          (mergedData.contactInfo.phones?.length || 0) + \n                          (mergedData.contactInfo.contactForms?.length || 0);\n\nconst dataQualityScore = {\n  completeness: {\n    basicInfo: [\n      mergedData.companyName,\n      mergedData.description,\n      mergedData.businessModel\n    ].filter(Boolean).length / 3,\n    contactInfo: totalContactPoints > 0 ? 1 : 0,\n    socialMedia: socialPlatforms.length > 0 ? 1 : 0,\n    products: (mergedData.competitorIntelligence.products?.length || 0) > 0 ? 1 : 0\n  },\n  overall: 0\n};\n\ndataQualityScore.overall = Object.values(dataQualityScore.completeness)\n  .reduce((sum, score) => sum + score, 0) / Object.keys(dataQualityScore.completeness).length;\n\n// Clean up empty arrays and objects for better readability\nfunction cleanEmptyValues(obj) {\n  if (Array.isArray(obj)) {\n    return obj.length > 0 ? obj : undefined;\n  }\n  if (typeof obj === 'object' && obj !== null) {\n    const cleaned = {};\n    for (const [key, value] of Object.entries(obj)) {\n      const cleanedValue = cleanEmptyValues(value);\n      if (cleanedValue !== undefined) {\n        cleaned[key] = cleanedValue;\n      }\n    }\n    return Object.keys(cleaned).length > 0 ? cleaned : undefined;\n  }\n  return obj || undefined;\n}\n\n// Apply cleaning to social media presence\nconst cleanedSocialMedia = {};\nfor (const [platform, data] of Object.entries(mergedData.socialMediaPresence)) {\n  const cleaned = cleanEmptyValues(data);\n  if (cleaned) {\n    cleanedSocialMedia[platform] = cleaned;\n  }\n}\n\n// Final output with comprehensive insights\nconst finalOutput = {\n  companyProfile: {\n    ...mergedData,\n    socialMediaPresence: cleanedSocialMedia\n  },\n  insights: {\n    socialMediaScore,\n    totalContactPoints,\n    dataQualityScore,\n    keyStrengths: [\n      ...(mergedData.competitorIntelligence.competitiveAdvantages || []),\n      ...(socialPlatforms.length > 3 ? [\"Strong social media presence\"] : []),\n      ...(totalContactPoints > 2 ? [\"Multiple contact channels\"] : [])\n    ].slice(0, 5),\n    recommendedActions: [\n      ...(socialPlatforms.length < 3 ? [\"Expand social media presence\"] : []),\n      ...(totalContactPoints < 2 ? [\"Add more contact options\"] : []),\n      ...(!mergedData.description ? [\"Complete company description\"] : []),\n      ...(!mergedData.businessModel ? [\"Define business model\"] : [])\n    ].slice(0, 3)\n  },\n  metadata: {\n    extractedAt: new Date().toISOString(),\n    totalDataSources: dataToProcess.length,\n    processingVersion: \"2.0\"\n  }\n};\n\nreturn [{\n  json: {\n    output: finalOutput\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        -200
+      ],
+      "id": "c2bb7fe9-af42-41b1-b69a-8d628eac613c",
+      "name": "Merge the data"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "URL Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "URL Extractor": {
+      "main": [
+        [
+          {
+            "node": "URL Validator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "URL Validator": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML Processor": {
+      "main": [
+        [
+          {
+            "node": "Divide in Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Formatter": {
+      "main": [
+        [
+          {
+            "node": "Format Processor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File Converter": {
+      "main": [
+        [
+          {
+            "node": "Telegram Sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Processor": {
+      "main": [
+        [
+          {
+            "node": "File Converter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML Processor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        []
+      ]
+    },
+    "Scraper API": {
+      "main": [
+        []
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Handler1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Merge the data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Divide in Chunks": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge the data": {
+      "main": [
+        [
+          {
+            "node": "Content Formatter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0924ba17-4643-4c13-8c30-bc8b71500263",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "RVZgClNdGyxggxqy",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

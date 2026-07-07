@@ -1,0 +1,1017 @@
+{
+  "name": "MCP Scraping",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -120,
+        0
+      ],
+      "id": "ba3f7d58-9dd7-471c-acc2-9308207f619f",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "388b693f-7e56-46a9-ba38-5fed22b87d77",
+              "leftValue": "={{ $json['Completed or not'] }}",
+              "rightValue": "TO-DO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -340,
+        0
+      ],
+      "id": "83c4e73c-ac4a-46a7-b1cb-cf90d0356995",
+      "name": "Check the to-do task or completed"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo",
+          "mode": "list",
+          "cachedResultName": "Shopify data for testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Main",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        0
+      ],
+      "id": "44180bd7-88d3-45ec-98e1-d769621f40e2",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "UZfcHbsDTajZSeOI",
+          "name": "Google Sheets - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.url }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a helpful assistant.\n-Call the Tavily mcp for every time for the research purporse and your task is to do deep research and find this data\n \"companyName\": \"Example Inc.\",\n  \"emails\": [\"info@example.com\"],\n  \"comEmails\": [\"contact@example.com\"],\n  \"otherEmails\": [\"info@example.org\"],\n  \"phones\": [\"+1-800-123-4567\"],\n  \"ownerName\":  \"Jay Shetty\",\n  \"ownerInfo\": \"Detail of the owner\",\n  \"originalDomain\": \"example.com\"\n\n- If the email is not found then go to the contact section and found that call the tavily tool again for that. \n\n- Must be separate the .com mails and the other mails.\n\n\n- Give this domain as it is to the next node: {{ $json.originalDomain }}\n\nMake sure first call the list tool then go to the execute tool."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        412,
+        0
+      ],
+      "id": "aea08d97-1554-4b68-a1f7-3a906b8973c7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        440,
+        220
+      ],
+      "id": "c34b1823-1052-4662-bb09-209825d5b976",
+      "name": "MCP tavily list",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "ceMwywZXMmiK3zRm",
+          "name": "MCP - Tavily"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeTool",
+        "toolName": "={{ $fromAI(\"tools\", \"call the tool based on the demand\") }}",
+        "toolParameters": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tool_Parameters', ``, 'json') }}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        580,
+        220
+      ],
+      "id": "30de79ad-bfc7-43c7-9023-f197dfc26b9e",
+      "name": "MCP tavily Execute",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "ceMwywZXMmiK3zRm",
+          "name": "MCP - Tavily"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo",
+          "mode": "list",
+          "cachedResultName": "Shopify data for testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1950717270,
+          "mode": "list",
+          "cachedResultName": ".com mail",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo/edit#gid=1950717270"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "domain": "={{ $json.output.originalDomain }}",
+            ".com mails": "={{ $json.output.comEmails }}",
+            "other mails": "={{ $json.output.otherEmails }}",
+            "Company name ": "={{ $json.output.companyName }}",
+            "Owner name": "={{ $json.output.ownerName }}",
+            "Owner info ": "={{ $json.output.ownerInfo }}"
+          },
+          "matchingColumns": [
+            "domain"
+          ],
+          "schema": [
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": ".com mails",
+              "displayName": ".com mails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "other mails",
+              "displayName": "other mails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Owner name",
+              "displayName": "Owner name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Owner info ",
+              "displayName": "Owner info ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company name ",
+              "displayName": "Company name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        880,
+        0
+      ],
+      "id": "e4915894-4fea-4ca8-9d16-cb7bd5bf5534",
+      "name": ".com mail",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eYUBWtDasbUROgZq",
+          "name": "Google sheet - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo",
+          "mode": "list",
+          "cachedResultName": "Shopify data for testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Main",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b7a5d7exNBLCjE8RbqcIgCg_JIuBOUxTYoTrV-Ox3Bo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Completed or not": "Completed",
+            "domain": "={{ $json.domain }}"
+          },
+          "matchingColumns": [
+            "domain"
+          ],
+          "schema": [
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Completed or not",
+              "displayName": "Completed or not",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "average_product_price",
+              "displayName": "average_product_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "average_product_price_usd",
+              "displayName": "average_product_price_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "average_product_weight",
+              "displayName": "average_product_weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "categories",
+              "displayName": "categories",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "collections",
+              "displayName": "collections",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "country_code",
+              "displayName": "country_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created",
+              "displayName": "created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "emails",
+              "displayName": "emails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "estimated_monthly_sales",
+              "displayName": "estimated_monthly_sales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "facebook_url",
+              "displayName": "facebook_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "instagram_url",
+              "displayName": "instagram_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "installed_apps_names",
+              "displayName": "installed_apps_names",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "linkedin_account",
+              "displayName": "linkedin_account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "linkedin_url",
+              "displayName": "linkedin_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "maximum_product_price",
+              "displayName": "maximum_product_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "maximum_product_weight",
+              "displayName": "maximum_product_weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "minimum_product_price",
+              "displayName": "minimum_product_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "minimum_product_weight",
+              "displayName": "minimum_product_weight",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "most_recent_product_image_url",
+              "displayName": "most_recent_product_image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "most_recent_product_title",
+              "displayName": "most_recent_product_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "most_recent_product_url",
+              "displayName": "most_recent_product_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phones",
+              "displayName": "phones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "plan",
+              "displayName": "plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "product_images",
+              "displayName": "product_images",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "product_images_created_30",
+              "displayName": "product_images_created_30",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "product_images_created_365",
+              "displayName": "product_images_created_365",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "product_images_created_90",
+              "displayName": "product_images_created_90",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "product_to_vendor",
+              "displayName": "product_to_vendor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "product_variants",
+              "displayName": "product_variants",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "products_created_30",
+              "displayName": "products_created_30",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "products_created_365",
+              "displayName": "products_created_365",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "products_created_90",
+              "displayName": "products_created_90",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "products_sold",
+              "displayName": "products_sold",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "technologies",
+              "displayName": "technologies",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tiktok_url",
+              "displayName": "tiktok_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "twitter_url",
+              "displayName": "twitter_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "vendor_count",
+              "displayName": "vendor_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "whatsapp_url",
+              "displayName": "whatsapp_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "youtube_channel_url",
+              "displayName": "youtube_channel_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "2a873ba3-8da1-430c-9326-ce0cbb374412",
+      "name": "Update that2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eYUBWtDasbUROgZq",
+          "name": "Google sheet - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        320,
+        220
+      ],
+      "id": "8e81033c-ca23-4c95-a39b-a8ee5dc154c4",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "ckMrGJwV8ByXBxz5",
+          "name": "DeepSeek - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -200
+      ],
+      "id": "7d16a617-2d21-422e-92cf-d5417e19212e",
+      "name": "Execution Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract input data\nconst item = $input.first().json;\nconst messageText = item.domain || \"\";\n\n// Regex to match full URLs or domain names\nconst urlRegex = /\\b((https?:\\/\\/)?((www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z]{2,6})(\\/[-a-zA-Z0-9@:%_\\+.~#?&//=]*)?)\\b/g;\nconst matches = messageText.match(urlRegex);\n\nlet url = null;\nif (matches && matches.length > 0) {\n  url = matches[0].trim();\n\n  // Prepend https:// if missing\n  if (!/^https?:\\/\\//i.test(url)) {\n    url = 'https://' + url;\n  }\n\n  // Ensure trailing slash\n  if (!url.endsWith('/')) {\n    url += '/';\n  }\n}\n\nreturn [\n  {\n    json: {\n      url,\n      technologies: item.technologies || [],\n      originalDomain: messageText,\n      error: url ? null : \"No valid domain or URL found in message\"\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        100,
+        0
+      ],
+      "id": "675e908b-06bf-4af2-88b5-1aab71664686",
+      "name": "URL Extractor"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"companyName\": \"Example Inc.\",\n  \"emails\": [\"info@example.com\"],\n  \"comEmails\": [\"contact@example.com\"],\n  \"otherEmails\": [\"info@example.org\"],\n  \"phones\": [\"+1-800-123-4567\"],\n  \"ownerName\":  \"Jay Shetty\",\n  \"ownerInfo\": \"Detail of the owner\",\n  \"originalDomain\": \"example.com\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        740,
+        220
+      ],
+      "id": "bee9c696-46c0-413f-bf6f-779748ab6ac2",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1340,
+        180
+      ],
+      "id": "b41b019a-5d01-4d14-aa96-00e81631e79b",
+      "name": "Wait",
+      "webhookId": "f7ad982e-bb14-40b8-a2c4-bf6b69d3e8a4"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        240
+      ],
+      "id": "4463e49a-e17e-40b3-a140-6feac38dfdcd",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Check the to-do task or completed": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check the to-do task or completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP tavily list": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP tavily Execute": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    ".com mail": {
+      "main": [
+        [
+          {
+            "node": "Update that2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": ".com mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update that2": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "URL Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "URL Extractor": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "b1SmKfkESr8MNuvC"
+  },
+  "versionId": "25dd112e-e495-4279-8b5c-a9e5e34f569d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "2GszlbvxFk7iDzQF",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

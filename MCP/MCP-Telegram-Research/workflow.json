@@ -1,0 +1,420 @@
+{
+  "name": "MCP - telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are a helpful assistant.\n-Call the Tavily mcp for research purposes, always do the deep research. If in chat, there are social media links, then give all the social media links that the site contains.\n-Call the search1 for get the trending news and for the sitemap URLs.\n-Call the Hugging Face for the semantic search for spaces and papers, exploration of datasets, and models.\n-Call Airbnb to search for the listing and get listing details.\n\nMake sure to first call the list tool, then go to the execute tool."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        172,
+        -260
+      ],
+      "id": "26adcbe7-a44b-4647-ab82-72485cfd60b7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        -500,
+        -20
+      ],
+      "id": "e1804859-d32e-4966-94ee-04238060a6f2",
+      "name": "MCP tavily list",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "ceMwywZXMmiK3zRm",
+          "name": "MCP - Tavily"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeTool",
+        "toolName": "={{ $fromAI(\"tools\", \"call the tool based on the demand\") }}",
+        "toolParameters": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tool_Parameters', ``, 'json') }}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -20
+      ],
+      "id": "fb5c1644-4d69-4474-a538-a3fb20e97371",
+      "name": "MCP tavily Execute",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "ceMwywZXMmiK3zRm",
+          "name": "MCP - Tavily"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -40
+      ],
+      "id": "fb90b810-af31-4b7a-b044-e13d575b3207",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "ckMrGJwV8ByXBxz5",
+          "name": "DeepSeek - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -20
+      ],
+      "id": "6032b50a-43c3-4ac8-ad99-819c09d49842",
+      "name": "MCP search1 list of tools",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "BMsKqg2N0XPN5j0g",
+          "name": "MCP -search1 "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeTool",
+        "toolName": "={{ $fromAI(\"tools\", \"call the tool based on the demand\") }}",
+        "toolParameters": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tool_Parameters', ``, 'json') }}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -20
+      ],
+      "id": "36a679f4-ae38-44ba-8bc7-d0ea8b82c60e",
+      "name": "MCP search1 execute tool",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "BMsKqg2N0XPN5j0g",
+          "name": "MCP -search1 "
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        140,
+        -20
+      ],
+      "id": "e05da7e0-a34f-4025-9c7f-f18b0ded2ea4",
+      "name": "MCP - hugging face list of tools",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "BNcfFtURZfik2ou1",
+          "name": "MCP - Hugging face"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeTool",
+        "toolName": "={{ $fromAI(\"tools\", \"call the tool based on the demand\") }}",
+        "toolParameters": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tool_Parameters', ``, 'json') }}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -20
+      ],
+      "id": "4eeea82b-78f8-4368-bd18-610588bd6e73",
+      "name": "MCP hugging face execute tool1",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "BNcfFtURZfik2ou1",
+          "name": "MCP - Hugging face"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "472c746a-ff29-45d8-82cd-bad90680e737",
+      "name": "Incoming Message",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "position": [
+        -380,
+        -260
+      ],
+      "webhookId": "75921955-c8ed-4ff6-8de2-e436c6bbe69d",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "QGJgemLWMSq4YZjH",
+          "name": "MCP bot - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ab70dc2d-35d0-4742-988f-ed7077633467",
+              "name": "chatInput",
+              "type": "string",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "id": "6439fc2c-dc2d-41fc-b8a3-b33ef80d2878",
+              "name": "id",
+              "type": "number",
+              "value": "={{ $json.message.from.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "759259e6-dbed-4a24-9530-913f59bd64b6",
+      "name": "chatInput",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -140,
+        -260
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('chatInput').item.json.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        -260
+      ],
+      "id": "d727c341-280b-4e6b-9f38-2f8b09519c3f",
+      "name": "Telegram",
+      "webhookId": "c5d94342-14fe-4656-86c8-4d33071928c3",
+      "credentials": {
+        "telegramApi": {
+          "id": "QGJgemLWMSq4YZjH",
+          "name": "MCP bot - VED"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -20
+      ],
+      "id": "0648db7a-bb3d-491d-bba6-2f7c68c0ac1e",
+      "name": "MCP - airbnb list of tools",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "FQNe9n6fQsaa1ZMg",
+          "name": "MCP - Airbnb"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeTool",
+        "toolName": "={{ $fromAI(\"tools\",\"Use tool based on demand\") }}",
+        "toolParameters": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tool_Parameters', ``, 'json') }}"
+      },
+      "type": "n8n-nodes-mcp.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -20
+      ],
+      "id": "698843a7-3c47-4909-b588-4985d5670670",
+      "name": "MCP -airbnb execute tools",
+      "credentials": {
+        "mcpClientApi": {
+          "id": "FQNe9n6fQsaa1ZMg",
+          "name": "MCP - Airbnb"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MCP tavily list": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP tavily Execute": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP search1 list of tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP search1 execute tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP - hugging face list of tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP hugging face execute tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incoming Message": {
+      "main": [
+        [
+          {
+            "node": "chatInput",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chatInput": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP - airbnb list of tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP -airbnb execute tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9eb3e52a-e799-4c90-8ff1-18f1d4774475",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "pwgLhLNCsyNpvtNo",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

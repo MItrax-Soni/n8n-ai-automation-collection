@@ -1,0 +1,546 @@
+{
+  "name": "Personalise Outreach Emails using Customer data and A",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a6c47778-33f4-46a3-a86a-fd1e75930d93",
+              "name": "firstname",
+              "type": "string",
+              "value": "={{ $json.contacts[0].firstName }}"
+            },
+            {
+              "id": "0e50b2bc-4bea-4fd0-95c0-46a87da69c19",
+              "name": "lastname",
+              "type": "string",
+              "value": "={{ $json.contacts[0].lastName }}"
+            },
+            {
+              "id": "ee15f298-77f6-4c4a-b03b-c2cf9a53bdc2",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.contacts[0].email }}"
+            },
+            {
+              "id": "98a718f5-4372-4282-8a9a-46f2af39677a",
+              "name": "product_to_sell",
+              "type": "string",
+              "value": "=AI partnerships: a consulting package of AI development and services. We help customers find a strong foothold on AI initiatives bringing them to life cost effectively and always with results."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d7d91ca9-880d-4ce6-b42d-514c2e41f027",
+      "name": "Variables",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1020,
+        880
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.output.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.output.body }}",
+        "options": {
+          "sendTo": "={{ $('Variables').first().json.email }}"
+        }
+      },
+      "id": "d5c9025a-fe53-4583-9682-79c7c74ec586",
+      "name": "Create Draft Email For Review",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        2140,
+        1000
+      ],
+      "webhookId": "8b3d78e5-8cea-4205-a9db-c66ec01f9558",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jRZD5OX57zGil5mA",
+          "name": "Gmail - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "=# Profile of {{ $('Variables').first().json.firstname }} {{ $('Variables').first().json.lastname }}\n{{ Object.keys($json.output).map(key => `## ${key}\\n${$json.output[key]}`).join('\\n') }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "subject",
+              "description": "the subject of the message",
+              "required": true
+            },
+            {
+              "name": "body",
+              "description": "the body of the message with html styling",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "=You are a sales representative drafting an email to close a potential customer on the following product: <product>{{ $('Variables').first().json.product_to_sell }}</product>\n\nUse the provided profile to draft the a suitable email which reflects similar communication style and addresses their values, ultimately convinces the customer to inquire about and/or buy this product. Provide only the subject and body of the message as this text will go into a template. Omit the subject and signature."
+        }
+      },
+      "id": "4eeeda97-fe05-461b-b89f-d607965a592c",
+      "name": "Generate Sales Email",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "position": [
+        1800,
+        880
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "text": "={{\n$input.all()\n  .map(item => `subject: ${item.json.subject}\ndate: ${$json.headers.date}\nmessage: ${item.json.text.substr(0, item.json.text.indexOf('> wrote:') ?? item.json.text.length).replace(/^On[\\w\\W]+$/im, '')}`\n  ).join('\\n---\\n')\n}}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "decision_making_style",
+              "description": "=Analytical vs. Intuitive: Do they rely on data or gut feelings?\n\nRisk Appetite: Conservative, calculated risk-taker, or bold?\n\nSpeed of Decision-Making: Quick and assertive or deliberate and methodical?",
+              "required": true
+            },
+            {
+              "name": " communication_preferences",
+              "description": "=Preferred Medium: Email, phone calls, in-person meetings, messaging apps?\n\nDetail Orientation: High-level summaries or deep-dive explanations?\n\nTone & Formality: Casual vs. professional, direct vs. diplomatic?",
+              "required": true
+            },
+            {
+              "name": "pain_points_challenges",
+              "description": "=Current Business Challenges: What problems are they actively trying to solve?\n\nIndustry Pressures: Competitive landscape, economic concerns, regulatory issues?\n\nOperational Bottlenecks: Efficiency, team structure, technology gaps?",
+              "required": true
+            },
+            {
+              "name": "professional_goals_motivations",
+              "description": "=Personal Career Goals: Promotion, recognition, financial growth, legacy-building?\n\nBusiness Priorities: Revenue growth, innovation, market expansion, cost reduction?\n\nKey Performance Indicators (KPIs): How do they measure success?",
+              "required": true
+            },
+            {
+              "name": "work_style_preferences",
+              "description": "=Collaboration vs. Independence: Do they prefer teamwork or autonomy?\n\nLevel of Involvement: Hands-on or delegate-and-review?\n\nResponse Time Expectation: Do they expect immediate follow-ups or are they flexible?",
+              "required": true
+            },
+            {
+              "name": "personality_behavioral_traits",
+              "description": "=Big Five Traits: Are they open to new ideas, structured, agreeable, extroverted?\n\nConflict Resolution Style: Do they avoid, confront, or negotiate?\n\nTrust-Building Factors: Do they value reliability, transparency, exclusivity?",
+              "required": true
+            },
+            {
+              "name": " buying_investment_behavior",
+              "description": "=Budget Sensitivity: Price-conscious or value-focused?\n\nBrand Loyalty vs. Openness: Do they stick with familiar providers or explore new options?\n\nDecision Influencers: Do they rely on peers, market research, gut instinct?",
+              "required": true
+            },
+            {
+              "name": "preferred_business_culture_ethics",
+              "description": "=Formality vs. Informality: Corporate structure vs. entrepreneurial mindset?\n\nCore Values: Integrity, innovation, customer-first, sustainability?\n\nCultural Sensitivity: Are there cultural nuances to be aware of in their decision-making?",
+              "required": true
+            },
+            {
+              "name": "industry_competitive_awareness",
+              "description": "=Market Trends Interest: Do they actively track industry shifts?\n\nCompetitor Awareness: Are they reactive to competitors, or focused on internal growth?\n\nTech Adoption: Do they embrace innovation, or are they slow adopters?",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "=Your task is to build a persona of a customer or potential customer so that we may better serve them for our business. Analyse the recent correspondence of the user, {{ $('Variables').item.json.email }}, and extract the required attributes."
+        }
+      },
+      "id": "f2a2437f-044c-407c-bbf6-6de98f661def",
+      "name": "Analyse and Build Persona",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "position": [
+        1480,
+        880
+      ],
+      "executeOnce": true,
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 20,
+        "simple": false,
+        "filters": {
+          "q": "=from:{{ $json.email }}"
+        },
+        "options": {}
+      },
+      "id": "489f6952-b3c0-4b3c-b71a-5acd3156098a",
+      "name": "Get All Customer's Correspondence",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        1240,
+        880
+      ],
+      "webhookId": "4d8c4b7a-da0b-49aa-bda8-7b1d89c62636",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jRZD5OX57zGil5mA",
+          "name": "Gmail - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "bb6bce66-a6a5-4471-a862-a2f796a0e0df",
+      "name": "For Each Contact",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        780,
+        860
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1480,
+        1040
+      ],
+      "id": "275047a9-76d3-4b35-94bf-43b4be60d4cd",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "5oNaHXZqlq8z9CMM",
+          "name": "OpenAi main account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1800,
+        1040
+      ],
+      "id": "d2078a88-afdc-485e-b2df-2fde3eedd021",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "5oNaHXZqlq8z9CMM",
+          "name": "OpenAi main account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "limit": 10,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "hs_buying_role|enumeration",
+                    "value": "DECISION_MAKER"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "43c266dd-4335-44f2-826a-3e364754c226",
+      "name": "Get Contacts",
+      "type": "n8n-nodes-base.hubspot",
+      "position": [
+        760,
+        600
+      ],
+      "typeVersion": 2.1,
+      "alwaysOutputData": false,
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "hhzBPZh71D7qJHdO",
+          "name": "HubSpot account - myautomation"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "eventsUi": {
+          "eventValues": [
+            {}
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspotTrigger",
+      "typeVersion": 1,
+      "position": [
+        560,
+        580
+      ],
+      "id": "78ae84ad-3982-48ba-9093-d4c6361df9a0",
+      "name": "HubSpot Trigger",
+      "webhookId": "6f4deb84-7ea0-40d0-b32f-8470ad1e3d63",
+      "credentials": {
+        "hubspotDeveloperApi": {
+          "id": "LWdTEGfKb8wCLkK8",
+          "name": "HubSpot Developer account - myautomation"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://services.leadconnectorhq.com/contacts",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "locationId",
+              "value": "hQemxmhTUVkJl0Nkrq6m"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer pit-f54ff89f-dad8-4858-ace0-97085d68b929"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        580,
+        860
+      ],
+      "id": "ab5ad336-5484-4a36-abdd-2ba1ab7e7cf7",
+      "name": "GoHighLevel"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        400,
+        860
+      ],
+      "id": "2a4f83d9-c05d-4d37-95c4-303bf54cee4f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.highLevel",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        640
+      ],
+      "id": "96031163-dd91-492b-a123-d36c9e1ea9d0",
+      "name": "HighLevel",
+      "credentials": {
+        "highLevelOAuth2Api": {
+          "id": "Glg6iYSvxIZLxUUF",
+          "name": "HighLevel - myautomation"
+        }
+      },
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Variables": {
+      "main": [
+        [
+          {
+            "node": "Get All Customer's Correspondence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "For Each Contact": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Sales Email": {
+      "main": [
+        [
+          {
+            "node": "Create Draft Email For Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse and Build Persona": {
+      "main": [
+        [
+          {
+            "node": "Generate Sales Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Draft Email For Review": {
+      "main": [
+        [
+          {
+            "node": "For Each Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Customer's Correspondence": {
+      "main": [
+        [
+          {
+            "node": "Analyse and Build Persona",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyse and Build Persona",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Sales Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contacts": {
+      "main": [
+        []
+      ]
+    },
+    "HubSpot Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GoHighLevel": {
+      "main": [
+        [
+          {
+            "node": "For Each Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "GoHighLevel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HighLevel": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "b1SmKfkESr8MNuvC"
+  },
+  "versionId": "b304016f-276b-4c39-abd5-d64ad7800d7e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "EMw8MsMIqjANGQXZ",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

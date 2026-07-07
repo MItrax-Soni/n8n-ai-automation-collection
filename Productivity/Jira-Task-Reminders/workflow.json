@@ -1,0 +1,707 @@
+{
+  "name": "Automated Notion Task Reminders via Slack",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "99f7e01f-0003-4a04-be41-27dea7ac8f84",
+      "name": "Filter incomplete tasks only",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        380,
+        380
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "userProfile",
+        "additionalFields": {}
+      },
+      "id": "401b9ed6-293f-4e2b-b416-d0c6630067b9",
+      "name": "Get All Slack Users (Darryn)",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        560,
+        420
+      ],
+      "executeOnce": false,
+      "typeVersion": 1,
+      "credentials": {
+        "slackApi": {
+          "id": "HF5keRelfYiPuXhl",
+          "name": "slack - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1197be57-c54f-815f-8d3b-fdbbb741b19c",
+          "cachedResultUrl": "https://www.notion.so/1197be57c54f815f8d3bfdbbb741b19c",
+          "cachedResultName": "Tasks "
+        },
+        "options": {}
+      },
+      "id": "9886f50f-20df-4cb3-a255-a54ffac2f7dc",
+      "name": "Get To Dos from Tasks Database",
+      "type": "n8n-nodes-base.notion",
+      "position": [
+        80,
+        20
+      ],
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 9 * * 1,2,3,4,5"
+            }
+          ]
+        }
+      },
+      "id": "244b9058-182a-414e-9704-dca4e861b1c2",
+      "name": "Schedule Mon - Friday @ 09:00am",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        -500,
+        420
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "94663427-c288-446a-96df-ddfc3fe332f0",
+              "name": "User 1 Notion Email",
+              "type": "string",
+              "value": "darryn@optimus01.co.za"
+            },
+            {
+              "id": "bed7739d-640a-43cc-9fb5-4472844ccc09",
+              "name": "User 2 Notion Email",
+              "type": "string",
+              "value": "cassie@optimus01.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "41aa52c2-7247-4b88-bc4d-6092b95ae85b",
+      "name": "Set Notion User Emails",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -280,
+        420
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "94663427-c288-446a-96df-ddfc3fe332f0",
+              "name": "User 1 Slack Full Name",
+              "type": "string",
+              "value": "Darryn Balanco"
+            },
+            {
+              "id": "bed7739d-640a-43cc-9fb5-4472844ccc09",
+              "name": "User 2 Slack Full Name",
+              "type": "string",
+              "value": "Cassandra Balanco"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fe8741b9-c06a-4a3c-bce3-d4a7fe8230b1",
+      "name": "Set Slack User Full Name",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -80,
+        420
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "channel": "={{ $json.id }}",
+        "text": "# TO DO",
+        "otherOptions": {
+          "mrkdwn": true
+        },
+        "attachments": [
+          {
+            "title": "=☑️  {{ $('Filter incomplete tasks only').item.json.Task }} (Due: {{ $('Filter incomplete tasks only').item.json.Due.start }})"
+          }
+        ]
+      },
+      "id": "4ac09197-8454-4098-ac9e-d7b8818ea3e5",
+      "name": "Send a Direct Message to User 1",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1300,
+        300
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "slackApi": {
+          "id": "HF5keRelfYiPuXhl",
+          "name": "slack - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "channel": "={{ $json.id }}",
+        "text": "# TO DO",
+        "otherOptions": {
+          "mrkdwn": true
+        },
+        "attachments": [
+          {
+            "title": "=☑️  {{ $('Filter incomplete tasks only').item.json.Task }} (Due: {{ $('Filter incomplete tasks only').item.json.Due.start }})"
+          }
+        ]
+      },
+      "id": "12adeaf5-f8e1-4ccc-a231-2214ddc6ead6",
+      "name": "Send a Direct Message to User 2",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1300,
+        540
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "slackApi": {
+          "id": "HF5keRelfYiPuXhl",
+          "name": "slack - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "leftValue": "={{ $('Filter incomplete tasks only').item.json['Notion User'].toString() }}",
+                    "rightValue": "={{ $('Set Notion User Emails').item.json['User 1 Notion Email'] }}"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "User 1 Notion Tasks"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "d0bf512b-15e4-4dd6-b468-50cec25c3e2c",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "leftValue": "={{ $('Filter incomplete tasks only').item.json['Notion User'].toString() }}",
+                    "rightValue": "={{ $('Set Notion User Emails').item.json['User 2 Notion Email'] }}"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "User 2 Notion Tasks"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f3752aab-12c3-4236-8109-33ea1570c3ad",
+      "name": "Switch for Notion Users Emails",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        820,
+        420
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6aafbbd7-065c-4253-b905-07c7df9210c1",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.profile.real_name }}",
+              "rightValue": "={{ $('Set Slack User Full Name').item.json['User 1 Slack Full Name'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a055a418-69d3-47c5-bf72-894281766d8a",
+      "name": "Filter Slack User 1 Full Name",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        1100,
+        300
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6aafbbd7-065c-4253-b905-07c7df9210c1",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.profile.real_name }}",
+              "rightValue": "={{ $('Set Slack User Full Name').item.json['User 2 Slack Full Name'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b0b178fb-f921-4131-95bc-d4cccda4045b",
+      "name": "Filter Slack User 2 Full Name",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        1120,
+        540
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "content": "## Schedule Mon - Friday @ 09:00am\nTriggers the workflow every weekday at 9:00 AM. This ensures that the reminders are sent at the start of the day.\n",
+        "height": 395.93315440190497,
+        "width": 232.28640473083397,
+        "color": 7
+      },
+      "id": "b7ce9363-98b8-4c2f-8a1a-73aae0e0aa81",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -580,
+        220
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Set Notion User Emails and Slack User Full Name\nStores the email addresses of Notion users, and full names of the Slack users to be matched later in the workflow.",
+        "height": 397.4539493179217,
+        "width": 377.1025213664834,
+        "color": 7
+      },
+      "id": "4d5d650c-c469-46cf-b0e6-72ceadfe64f0",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -320,
+        220
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Get To Dos from Tasks Database and Filter incomplete tasks only\nRetrieves all tasks from the specified Notion database and filters out tasks that are marked as \"Done,\" ensuring that only incomplete tasks are processed.",
+        "height": 397.31352154531925,
+        "width": 400.70229197070614
+      },
+      "id": "d1c4b7cb-a125-4f30-9a9c-f0304d6f89b3",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        220
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Get All Slack Users\nFetches all users from Slack to enable proper identification of who should receive the reminders.\n",
+        "height": 398.1826056622561,
+        "width": 240.32164378964495,
+        "color": 3
+      },
+      "id": "40f648ca-0852-4f75-beaf-a34215cb7617",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        500,
+        220
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Switch for Notion Users Emails\nDetermines which user (User 1 or User 2) is assigned the task in Notion by comparing email addresses, routing the workflow accordingly.\n",
+        "height": 398.29835161802384,
+        "width": 267.7344316658903
+      },
+      "id": "8d9fde54-a17e-4314-a2c1-4d55be4db3af",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        740,
+        220
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Filter Slack User and Send a Direct Message to User\nFilters Slack users to identify User 1 based on their full name and sends a direct Slack message to User with the details of their incomplete tasks.\n",
+        "height": 592.983420807127,
+        "width": 455.87875185735516,
+        "color": 3
+      },
+      "id": "ecda1b08-167e-4966-bf83-bd6db64a1fb6",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1020,
+        120
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Get More Templates Like This 👇\n[![Video Thumbnail](https://onlinethinking.io/wp-content/uploads/2024/10/Lets-Automate-It-Community.png)](http://onlinethinking.io/community)\n",
+        "height": 282.5799404564392,
+        "width": 396.6384066163515,
+        "color": 6
+      },
+      "id": "cf72ab05-1428-4258-aef2-6b2132d09237",
+      "name": "Sticky Note11",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1040,
+        300
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Setup\n1. **`Connect Notion`**: You will need to connect your Notion account and specify the database containing tasks.\n2. **`Connect Slack`**: Authenticate with Slack using OAuth to allow the workflow to send messages on your behalf.\n3. **`Notion user Email Address mapping`**: Ensure that the Notion users’ email addresses are correctly mapped to their corresponding Notion user profiles.\n4. **`Slack user Full Name mapping`**: Ensure that the Slack users’ full names are correctly mapped to their corresponding Slack user profiles.\n5. **`Adjust schedule`**: If needed, modify the schedule node to run at a different time or frequency.\n",
+        "height": 216.76250654583106,
+        "width": 777.0408639013781
+      },
+      "id": "62fd9078-bca3-4d9a-a162-caf25119f89e",
+      "name": "Sticky Note14",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1420,
+        660
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## How to customize this workflow\n- **`Change the Notion Tasks database`**: You can adjust the workflow to pull tasks from a different Notion database by modifying the \"Get To Dos from Tasks Database\" node.\n- **`Add more users`**: The workflow currently supports two users, but you can expand it to support more by adding additional logic in the \"Switch for Notion Users Emails\" node.\n- **`Modify the message format`**: The Slack message content can be customized further to include more task details or change the message format.\n",
+        "height": 179.2285042683488,
+        "width": 777.0408639013781,
+        "color": 7
+      },
+      "id": "07b1d30f-afce-4922-aa5c-5fd834c1acfe",
+      "name": "Sticky Note15",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1420,
+        900
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## What this workflow does\n1. **`Triggers every weekday at 9:00 AM`**: The workflow runs at 9:00 AM, Monday through Friday.\n2. **`Fetches tasks from Notion`**: It retrieves tasks from a Notion database.\n3. **`Filters incomplete tasks`**: The workflow filters tasks that are not marked as \"Done.\"\n4. **`Fetches Slack users`**: It retrieves all Slack users to ensure that the reminders are sent to the correct user.\n5. **`Matches tasks to the correct user`**: It checks the Notion task assignee and matches it with the appropriate Slack user.\n6. **`Sends Slack reminders`**: Sends a Slack direct message to each user with their incomplete tasks and due dates.",
+        "height": 379.6332969008185,
+        "width": 366.75796434038665,
+        "color": 7
+      },
+      "id": "8a5edcb4-ba1e-49c7-8b53-41b8d63eaaa5",
+      "name": "Sticky Note10",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1420,
+        260
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Automated Notion Task Reminders via Slack\nBuilt for the [Let's Automate It Community](http://onlinethinking.io/community) by [Optimus Agency](https://optimus01.co.za/)\n\nThis workflow automates sending task reminders from a Notion database to Slack users. By running every weekday morning, it ensures that users receive timely reminders of their incomplete tasks, helping them stay organized and efficient.",
+        "height": 999.58820121335,
+        "width": 809.515353297114,
+        "color": 7
+      },
+      "id": "c0c5630e-0511-4814-9356-e249f90e7343",
+      "name": "Sticky Note12",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1440,
+        100
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "# EDIT THE FIELDS HERE 👇",
+        "height": 133.34123489274947,
+        "width": 314.0627775112129,
+        "color": 4
+      },
+      "id": "ed6b9ec6-823a-42e3-8029-381a5820b665",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -300,
+        60
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 💡 Tip\n[Crontab Guru](https://crontab.guru/) is a simple and intuitive web-based tool that helps users create, edit, and understand cron schedules. ",
+        "height": 132.26101263924207,
+        "width": 231.9017050322621,
+        "color": 7
+      },
+      "id": "45d97d18-f295-42b6-9186-0e131295f0ad",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -580,
+        80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "options": {
+          "jql": "project = KAN AND statusCategory != Done"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        140,
+        420
+      ],
+      "id": "f537b033-22d5-4984-8059-2e75524a60ab",
+      "name": "Jira Software",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "5zK7M2u58q7o9NeI",
+          "name": "Jira - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08VD1LQ69E",
+          "mode": "list",
+          "cachedResultName": "personal"
+        },
+        "text": "=You have some pending tasks!! \n{{ $json.fields.summary }}\n{{ $json.fields.summary }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        620,
+        660
+      ],
+      "id": "64ca273a-1bd3-4188-9a4a-30ddf459e3a7",
+      "name": "Slack",
+      "webhookId": "073f0c4f-c86f-4a97-a890-7e0bd74c918d",
+      "executeOnce": true,
+      "credentials": {
+        "slackApi": {
+          "id": "HF5keRelfYiPuXhl",
+          "name": "slack - my automation"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set Notion User Emails": {
+      "main": [
+        [
+          {
+            "node": "Set Slack User Full Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Slack User Full Name": {
+      "main": [
+        [
+          {
+            "node": "Jira Software",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter incomplete tasks only": {
+      "main": [
+        [
+          {
+            "node": "Get All Slack Users (Darryn)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Slack Users (Darryn)": {
+      "main": [
+        [
+          {
+            "node": "Switch for Notion Users Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Slack User 1 Full Name": {
+      "main": [
+        [
+          {
+            "node": "Send a Direct Message to User 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Slack User 2 Full Name": {
+      "main": [
+        [
+          {
+            "node": "Send a Direct Message to User 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get To Dos from Tasks Database": {
+      "main": [
+        []
+      ]
+    },
+    "Switch for Notion Users Emails": {
+      "main": [
+        [
+          {
+            "node": "Filter Slack User 1 Full Name",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter Slack User 2 Full Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Mon - Friday @ 09:00am": {
+      "main": [
+        []
+      ]
+    },
+    "Jira Software": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5ebf8cff-ac66-4823-9931-601ede3f2755",
+  "meta": {
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "B2ZYnP5sNuB6lGa2",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

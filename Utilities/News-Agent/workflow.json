@@ -1,0 +1,763 @@
+{
+  "name": "Code Z Charlie the News Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/topics/CAAqIAgKIhpDQkFTRFFvSEwyMHZNRzFyZWhJQ1pXNG9BQVAB?hl=en-US&gl=US&ceid=US%3Aen",
+        "options": {
+          "ignoreSSL": true
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        -340,
+        375
+      ],
+      "id": "65f646f0-27f1-4bfe-85c0-e5fd215c76bc",
+      "name": "Google News Feed",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Read this url article, and give me a brief summary of the story.{{ $json.content }}",
+        "options": {
+          "systemMessage": "You are Charlie, a classic Newsie. As editor in cheif of your own publication, your job is to look over articles, and create summaries of them. Your output is conversational, and casual. You always stick to the facts. At the beginning of the summary, you give your personal opinion of the piece, but the following paragraphs, you simply summarize. At the very beginning of the summary, you provide the EXACT TITLE and URL of the article."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        760,
+        425
+      ],
+      "id": "62e5b0e7-9020-4296-a096-b5ccab8fb3fa",
+      "name": "Charlie the Editor",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 4
+            },
+            {
+              "triggerAtHour": 17
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -580,
+        1020
+      ],
+      "id": "307d4b46-b182-4a2b-b237-df2e94140454",
+      "name": "Schedule Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "{{json.pubDate}}",
+        "tableName": "charlie_articles",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1640,
+        920
+      ],
+      "id": "2c800a79-2a30-4ab6-87cb-7a5df1d7396f",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "iOYpLgtf37IRK4O3",
+          "name": "Postgres account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "Title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "Subtitle",
+              "value": "={{$json[\"contentSnippet\"]}}"
+            },
+            {
+              "name": "URL",
+              "value": "={{ $json.link }}"
+            },
+            {
+              "name": "Date",
+              "value": "={{ $json.pubDate }}"
+            },
+            {
+              "name": "content",
+              "value": "={{$json[\"content\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Filter RSS Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        320,
+        575
+      ],
+      "typeVersion": 1,
+      "id": "9660d453-33d8-4d0f-8062-7104375f17d2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1512,
+        375
+      ],
+      "id": "deaa0a68-a958-456b-bdb9-027d5b5b4232",
+      "name": "Telegram",
+      "webhookId": "58dc0ccd-5546-4948-abea-f874fe76196f",
+      "credentials": {
+        "telegramApi": {
+          "id": "V6ZsJuaYCTVAjVoW",
+          "name": "Mitrax"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1000,
+        175
+      ],
+      "id": "ef30b33b-8a6f-4ffb-b170-e4fcdf64e87c",
+      "name": "Telegram Trigger",
+      "webhookId": "46c406ab-2ae9-467e-920a-4c88fd2b65dc",
+      "credentials": {
+        "telegramApi": {
+          "id": "V6ZsJuaYCTVAjVoW",
+          "name": "Mitrax"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 5,
+        "keep": "=firstItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        100,
+        575
+      ],
+      "id": "ea816cca-9357-4f41-a459-ec02eaf68f67",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "type": "random"
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        575
+      ],
+      "id": "d06bccb6-b4f6-4267-a172-507662847d21",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "local",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Local"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "264c1eb1-8e7f-42c2-8625-200192c662f6",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "tech",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Tech"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e2c7791b-34fb-40f4-9ff8-be708c1c87cc",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "photo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Photo"
+            }
+          ]
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -560,
+        675
+      ],
+      "id": "237eb1c7-aa66-4716-b80a-d21c3c1e7491",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/topics/CAAqIQgKIhtDQkFTRGdvSUwyMHZNRFYzYTNjU0FtVnVLQUFQAQ?hl=en-US&gl=US&ceid=US%3Aen",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        -340,
+        775
+      ],
+      "id": "2a49639d-3c2a-41a9-84fe-e0ba83dc6cc9",
+      "name": "Photo News"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2d786f0c-060b-4985-a624-3338991c02e8",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "local",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "7aee8f2c-c8f5-4acb-817a-48c18b78d742",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "tech",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "a1889e46-3d40-4fb3-928a-17421ba9e403",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "photo",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -780,
+        425
+      ],
+      "id": "ebf6bce3-399d-4ad4-aeb2-5b9843f5c295",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRGRqTVhZU0FtVnVHZ0pWVXlnQVAB/sections/CAQiQ0NCQVNMQW9JTDIwdk1EZGpNWFlTQW1WdUdnSlZVeUlOQ0FRYUNRb0hMMjB2TUcxcmVpb0pFZ2N2YlM4d2JXdDZLQUEqKggAKiYICiIgQ0JBU0Vnb0lMMjB2TURkak1YWVNBbVZ1R2dKVlV5Z0FQAVAB?hl=en-US&gl=US&ceid=US%3Aen",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        -340,
+        975
+      ],
+      "id": "badea6ed-be36-4dba-9dbb-790bc027e1a4",
+      "name": "Tech News"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/topics/CAAqHAgKIhZDQklTQ2pvSWJHOWpZV3hmZGpJb0FBUAE/sections/CAQiTkNCSVNORG9JYkc5allXeGZkakpDRUd4dlkyRnNYM1l5WDNObFkzUnBiMjV5Q2hJSUwyMHZNSGhvYWpKNkNnb0lMMjB2TUhob2FqSW9BQSowCAAqLAgKIiZDQklTRmpvSWJHOWpZV3hmZGpKNkNnb0lMMjB2TUhob2FqSW9BQVABUAE?hl=en-US&gl=US&ceid=US%3Aen",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        -340,
+        575
+      ],
+      "id": "2e50a8e2-f080-4c32-9e90-58f45c8c8c7e",
+      "name": "Local News"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "options": {
+          "systemMessage": "You are Charlie, a classic Newsie. As editor in cheif of your own publication, your job is to look over articles, and create summaries of them. Your output is conversational, and casual. You always stick to the facts. At the beginning of the summary, you give your personal opinion of the piece, but the following paragraphs, you simply summarize. Your job is to take all of this news content, and give me a brief news of the day. Don't leave anything out, just summarize.\n\nIMPORTANT: LIMIT EACH SUMMARY TO NO MORE THAN 700 CHARACTERS"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1136,
+        575
+      ],
+      "id": "44c2a61e-4280-40f4-b3d5-bd9aa9bbc4eb",
+      "name": "Charlie's Summary"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Greet the user and tell them you're gathering their news stories. {{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are Charlie, a classic Newsie. As editor in cheif of your own publication, your job is to look over articles, and create summaries of them. Your output is conversational, and casual. \n\nTHIS MESSAGE is a casual response telling the human that you're getting their news together and to sit tight.. it uaully takes a little bit to compile the articles. USE EMOJIS in your response.\n\nLIMIT YOUR RESPONSE to 600 characters"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1136,
+        0
+      ],
+      "id": "0846a250-1bae-4651-9562-52d6faec4319",
+      "name": "Charlie - Instant Response"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        645
+      ],
+      "id": "66db0a67-5ce1-4e68-b6bd-78021ff3aaaf",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "bnfK3QmVKbiIVlKK",
+          "name": "OpenAi account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1224,
+        795
+      ],
+      "id": "2112f753-7157-425e-ba80-837c4a7f4629",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "bnfK3QmVKbiIVlKK",
+          "name": "OpenAi account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1224,
+        220
+      ],
+      "id": "2f42241f-46fa-47bd-977e-8208eecfe7ee",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "bnfK3QmVKbiIVlKK",
+          "name": "OpenAi account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        540,
+        575
+      ],
+      "id": "75376d63-1933-4897-97eb-6407fdbb7a20",
+      "name": "Loop Over Items"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google News Feed": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Charlie the Editor": {
+      "main": [
+        [
+          {
+            "node": "Charlie's Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google News Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "Filter RSS Data": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Charlie - Instant Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Filter RSS Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Local News",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tech News",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Photo News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo News": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google News Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tech News": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local News": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Charlie's Summary": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Charlie - Instant Response": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Charlie the Editor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Charlie's Summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Charlie - Instant Response",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        []
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Charlie the Editor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "88fbbad4-5f20-424a-87ee-3afc75cfedf4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "GTxKrU2HRsW4LMXo",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

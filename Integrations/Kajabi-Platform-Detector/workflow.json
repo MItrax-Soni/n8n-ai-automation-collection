@@ -1,0 +1,514 @@
+{
+  "name": "Kajabi or Not",
+  "nodes": [
+    {
+      "parameters": {
+        "sheetId": "1eJCuLCUcZul9eAI8nMLz4ZXPh_GgTIsr9y5LmbZMOU0",
+        "range": "Sheet1!A1:Z",
+        "options": {}
+      },
+      "id": "12c97ae8-748d-4775-9ff8-3d5d13a58d49",
+      "name": "Read URLs1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.fetchUrl }}",
+        "responseFormat": "string",
+        "options": {
+          "timeout": 50000
+        },
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36"
+            }
+          ]
+        }
+      },
+      "id": "52639c4f-3421-4496-98cb-eb2f4c9006f4",
+      "name": "Fetch HTML",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1eJCuLCUcZul9eAI8nMLz4ZXPh_GgTIsr9y5LmbZMOU0",
+          "mode": "list",
+          "cachedResultName": "Kajabi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eJCuLCUcZul9eAI8nMLz4ZXPh_GgTIsr9y5LmbZMOU0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eJCuLCUcZul9eAI8nMLz4ZXPh_GgTIsr9y5LmbZMOU0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "platform": "={{ $json.platform }}",
+            "kajabiScripts": "={{ $json.kajabiScripts }}",
+            "isKajabi": "={{ $json.isKajabi }}",
+            "Complete or not": "Completed",
+            "organization/linkedin_url": "={{ $('Loop Over Items').item.json['organization/linkedin_url'] }}"
+          },
+          "matchingColumns": [
+            "organization/linkedin_url"
+          ],
+          "schema": [
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "headline",
+              "displayName": "headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "functions/0",
+              "displayName": "functions/0",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "linkedin_url",
+              "displayName": "linkedin_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "industry",
+              "displayName": "industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "organization/name",
+              "displayName": "organization/name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "organization/city",
+              "displayName": "organization/city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "organization/country",
+              "displayName": "organization/country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "organization/facebook_url",
+              "displayName": "organization/facebook_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "organization/linkedin_url",
+              "displayName": "organization/linkedin_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Final Website",
+              "displayName": "Final Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Complete or not",
+              "displayName": "Complete or not",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "kajabiScripts",
+              "displayName": "kajabiScripts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "isKajabi",
+              "displayName": "isKajabi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1780,
+        -20
+      ],
+      "id": "40e1e45a-3649-4327-9b35-ff5e33b4ed4a",
+      "name": "Google Sheets",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        0
+      ],
+      "id": "b58dc046-a49e-452c-9732-142d0e156dd7",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -180,
+        260
+      ],
+      "id": "40748b34-3636-45a0-9649-755b3f8e7234",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "functionCode": "return items.map(item => {\n  const raw = item.json[\"Final Website\"];\n  const rowNumber = item.json[\"rowNumber \"] || null; // Handle key with trailing space\n\n  if (typeof raw !== \"string\" || raw.trim() === \"\") {\n    return {\n      json: {\n        ...item.json,\n        fetchUrl: null,\n        rowNumber\n      }\n    };\n  }\n\n  let rawUrl = raw.trim();\n  if (!rawUrl.startsWith(\"http://\") && !rawUrl.startsWith(\"https://\")) {\n    rawUrl = \"https://\" + rawUrl;\n  }\n\n  const cleanedUrl = rawUrl.replace(/\\s/g, \"\");\n\n  return {\n    json: {\n      ...item.json,\n      fetchUrl: cleanedUrl,\n      rowNumber\n    }\n  };\n});\n"
+      },
+      "id": "6d62a71a-e78c-41ff-b4a5-8148a9e5cab2",
+      "name": "Prepare URLs1",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        860,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "functionCode": "const input = $json;\nlet output = { ...input };\n\nconst html = (input.data || \"\").toLowerCase();\n\nconst platforms = [\n  { name: \"Kajabi\", indicators: [\"kajabi-cdn\", \"kajabi-storefront\", '<meta name=\"generator\" content=\"kajabi\"'] },\n  { name: \"WordPress\", indicators: [\"wp-content\", \"wp-includes\", '<meta name=\"generator\" content=\"wordpress\"'] },\n  { name: \"Shopify\", indicators: [\"cdn.shopify.com\", \"x-shopify\", \"shopify-features\"] },\n  { name: \"Wix\", indicators: [\"wix.com\", \"wix-static.com\", \"x-wix-request-id\"] },\n  { name: \"Squarespace\", indicators: [\"static.squarespace.com\", \"squarespace\"] },\n  { name: \"Webflow\", indicators: [\"webflow.com\", \"wf-cms\"] },\n  { name: \"Weebly\", indicators: [\"weeblycloud\", \"weebly\"] }\n];\n\nlet platform = \"Unknown\";\nfor (const p of platforms) {\n  if (p.indicators.some(ind => html.includes(ind))) {\n    platform = p.name;\n    break;\n  }\n}\n\nconst kajabiIndicators = [\"kajabi-cdn\", \"kajabi-storefront\", '<meta name=\"generator\" content=\"kajabi\"'];\nconst containsKajabiScripts = kajabiIndicators.some(ind => html.includes(ind));\n\noutput.platform = platform;\noutput.kajabiScripts = containsKajabiScripts ? \"Found\" : \"Not Found\";\noutput.isKajabi = (platform === \"Kajabi\" || containsKajabiScripts) ? \"Yes\" : \"No\";\n\nreturn [{ json: output }];\n"
+      },
+      "id": "edbe13c9-8b3d-404b-8e44-2f33603361c5",
+      "name": "Check Platform1",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        540,
+        -20
+      ],
+      "id": "67971de6-55c9-4d2e-a6e2-bef2e303d714",
+      "name": "Loop Over Items",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f4c1d4e1-115e-4f92-b644-534f659c5a11",
+              "leftValue": "={{ $json['Complete or not'] }}",
+              "rightValue": "TO-DO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "c2c04faa-046b-4b53-871f-2be315111849",
+      "name": "If",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Read URLs1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch HTML": {
+      "main": [
+        [
+          {
+            "node": "Check Platform1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read URLs1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare URLs1": {
+      "main": [
+        [
+          {
+            "node": "Fetch HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Platform1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Prepare URLs1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2962351a-d1a6-4c73-a897-1a582819da33",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "rGfTMLOmDiwkPmSw",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

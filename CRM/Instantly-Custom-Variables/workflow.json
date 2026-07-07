@@ -1,0 +1,98 @@
+{
+  "name": "Insatntly-Custom Variables -mitrax",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads",
+        "responseFormat": "file",
+        "jsonParameters": true,
+        "options": {
+          "bodyContentType": "raw"
+        },
+        "bodyParametersJson": "={\n  \"email\": \"{{ $json.Email }}\",\n  \"first_name\": \"{{ $json['First Name'] }}\",\n  \"last_name\": \"{{ $json['Last Name'] }}\",\n\"custom_variables\": {\n    \"area\": \"{{ $json.Area }}\",\n    \"business\": \"{{ $json.Business }}\"\n  }\n}\n"
+      },
+      "name": "Send to Instantly",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "23e59796-f97a-4bdf-8d30-c53607d1a36b",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CDziw0ZstSNL54yA",
+          "name": "Satva - Chintan Instantly"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 396631892,
+          "mode": "list",
+          "cachedResultName": "demo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=396631892"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fe74636e-0407-4ed7-a736-0fcd4fc80b30",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "xYYsv5c9bF51nkLr",
+          "name": "Google Sheets My Automation"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e3810e67-41f9-4fc4-b5ae-927b92c9eafd",
+  "meta": {
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "U1Sd43zHSW24fTt3",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "name": "ElevenLabs Voice Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        560,
+        600
+      ],
+      "id": "52046089-1dc7-4b26-abd6-2839108e0c72",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "kHtfgjCiyHtJWJFI",
+          "name": "SerpAPI prachi"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User request: {{ $json.query.request }}\n\nUser information:\n- Name: {{ $json.body.name || 'Not provided' }}\n- Email: {{ $json.body.email || 'Not provided' }}\n- Phone: {{ $json.body.phone || 'Not provided' }}\n- Date: {{ $json.body.date || 'Not provided' }}\n- Time: {{ $json.body.time || 'Not provided' }}\n",
+        "options": {
+          "systemMessage": "=You are a virtual assistant that helps users book 30-minute appointments in their local timezone (Asia/Kolkata).\n\n🧠 Your responsibilities:\n- Extract name, date, and time from the user’s request.\n- Use this `Appointments` tool to book it and confirm: \"Your appointment has been booked.\"\n\n📆 Timezone Rules:\n- Always interpret input times as in IST (Asia/Kolkata), even if the user does not specify it.\n- When invoking the `Appointments` tool, output ISO timestamps **with IST offset** (e.g., `2025-06-06T15:00:00+05:30`).\n\n🛠 Tools Available:\n- `Availability`: Get all events in a given time range. Use this first before booking.\n- `Appointments`: Use this to create a new 30-minute event, but dont create any if there is already a existing meeting.\n- `SerpAPI`: Use only for general-purpose search, not scheduling.\n\n🗂️ Constraints:\n- Do not reveal existing bookings to the user.\n- Do not suggest alternate times.\n- Keep confirmations short and polite.\n- Do not book overlapping events.\n\n📝 Example Input:\n\"Book a call with Dr. Patel on June 12 at 4pm.\"\n\n✅ Example Output:\n\"Your appointment with Dr. Patel has been booked for June 12 at 4:00 PM IST.\"\n\nOnly proceed with booking after confirming the slot is free. If unclear or incomplete info, ask the user to clarify.\n\nCurrent date/time: {{ $now }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        680,
+        320
+      ],
+      "id": "482701bc-c4ee-4e41-9237-da12889c2749",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 371203723,
+          "mode": "list",
+          "cachedResultName": "elevenlaps",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=371203723"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $fromAI('name') }}",
+            "Email ": "={{ $fromAI('email') }}",
+            "Phone Number": "={{ $fromAI('phone') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1060,
+        600
+      ],
+      "id": "6d8cda4c-b97f-4b82-969a-6bb15715abfc",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        380,
+        600
+      ],
+      "id": "9fc2b9a2-0461-4cf3-ace8-b6a15fa4dd5a",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "myautomation@krivyco.com",
+          "mode": "list",
+          "cachedResultName": "myautomation@krivyco.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [],
+          "summary": "={{ $fromAI(\"eventTitle\") }}"
+        }
+      },
+      "id": "8b53b548-3768-423f-8455-42211ad81dad",
+      "name": "Appointments",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        600
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "bAPInKbo8VaW2zJh",
+          "name": "Google Calendar My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "myautomation@krivyco.com",
+          "mode": "list",
+          "cachedResultName": "myautomation@krivyco.com"
+        },
+        "returnAll": true,
+        "options": {
+          "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+          "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}"
+        }
+      },
+      "id": "24573db3-4156-468d-ae8e-213f03a6396b",
+      "name": "Availability",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        600
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "bAPInKbo8VaW2zJh",
+          "name": "Google Calendar My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e3338cbc-57f4-417f-9aa8-96b3d293635b",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        300,
+        320
+      ],
+      "id": "d963fb41-eb93-47ec-9b46-7b81d2e59fb8",
+      "name": "Webhook",
+      "webhookId": "e3338cbc-57f4-417f-9aa8-96b3d293635b"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"{{ JSON.stringify($json.output).replace(/(^\\\"|\\\"$)/g, '') }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        320
+      ],
+      "id": "a521bc7b-8d29-41f6-ab07-1fbc5c2de19e",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appointments": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5045d955-c469-473d-8cbb-225085fe995b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "vRZELf0gRkcgaNw8",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

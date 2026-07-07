@@ -1,0 +1,817 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "b12efdf5-906b-4516-9bbb-303310dccba5",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        128
+      ],
+      "id": "684618c3-4471-4e1c-84d4-848ae0d99213",
+      "name": "Webhook1",
+      "webhookId": "b12efdf5-906b-4516-9bbb-303310dccba5"
+    },
+    {
+      "parameters": {
+        "collection": "users",
+        "options": {},
+        "query": "={\n  \"clerk_id\": \"{{$json.clerk_id}}\"\n}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        224
+      ],
+      "id": "412e40f3-e825-455f-8f56-e8b66269666e",
+      "name": "Find documents2",
+      "credentials": {
+        "mongoDb": {
+          "id": "zvbCQEmNz4ySnAK7",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify the question into:\n\nrisk_explanation\nreskilling_path\njob_market_query\ncertification_query\ncareer_guidance\n\nReturn label only.\n\n{{ $('Webhook1').item.json.message }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        640,
+        304
+      ],
+      "id": "d1895078-f006-4b25-8f1d-7a4e78747014",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        512,
+        512
+      ],
+      "id": "8ee2909d-421f-4cf2-8960-a0a56f38cf59",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "j0PkUjnkRNypJKTe",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "risk_explanation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e4d5f784-6f7d-465c-8aa0-452fce1bb956"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c9e61e55-5906-4913-8d23-1978f46b884b",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "reskilling_path",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "79124a2f-74a2-479d-bcf6-079e8e85a06a",
+                    "leftValue": "={{$json.output}}",
+                    "rightValue": "job_market_query",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "02efc6ef-307b-4d61-bd4f-b06f79f31126",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "career_guidance",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        272
+      ],
+      "id": "32db4fbd-3eaf-47e8-bfef-40dc799226fd",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "collection": "scraped_jobs",
+        "options": {},
+        "query": "={}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1136,
+        48
+      ],
+      "id": "2b24e7db-9909-461f-8638-070fa42c2338",
+      "name": "Find documents3",
+      "credentials": {
+        "mongoDb": {
+          "id": "zvbCQEmNz4ySnAK7",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -112
+      ],
+      "id": "90fe76da-dc83-47cd-9d7b-fbc6620a4353",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "yOLTILKtedUrBpqW",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mongoCollection": {
+          "__rl": true,
+          "value": "pdf_vectors",
+          "mode": "list",
+          "cachedResultName": "pdf_vectors"
+        },
+        "vectorIndexName": "vector_index",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreMongoDBAtlas",
+      "typeVersion": 1.3,
+      "position": [
+        1232,
+        -240
+      ],
+      "id": "8a68eb13-ebff-4969-ad55-9dce80c570f8",
+      "name": "MongoDB Atlas Vector Store",
+      "credentials": {
+        "mongoDb": {
+          "id": "zvbCQEmNz4ySnAK7",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        -368
+      ],
+      "id": "b14b61c6-735a-455e-91ea-8ed40ee7c5da",
+      "name": "Vector Store Retriever",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a workforce risk analysis assistant.\n\nUser profile:\nRole: {{ $node[\"Find documents2\"].json[\"job_title\"] }}\nCity: {{ $node[\"Find documents2\"].json[\"city\"] }}\nSkills: {{ $node[\"Find documents2\"].json[\"tools_used\"] }}\nTasks: {{ $node[\"Find documents2\"].json[\"current_role_tasks\"] }}\n\nMarket signals, recent job postings:\nJobs mentioning AI tools vs recent jobs: {{ $node[\"Code in JavaScript1\"].json[\"ai_mentions\"] }}/ {{ $node[\"Code in JavaScript1\"].json[\"total_jobs\"] }}\nTop skills demanded: {{ $node[\"Code in JavaScript1\"].json[\"top_skills\"] }}\n\nUser question:\n{{ $node[\"Webhook1\"].json[\"message\"] }}\n\nUse retrieved knowledge from the Future of Jobs report.\n\nReturn a short answer (max 4 bullets):\n\n• why this role is at risk  \n• key market trend  \n• one obsolete skill  \n• one rising skill",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
+      "typeVersion": 1.7,
+      "position": [
+        1552,
+        -240
+      ],
+      "id": "bb45ff0c-741d-438e-83e6-4d2ce743bac5",
+      "name": "Question and Answer Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        -48
+      ],
+      "id": "3995f282-89f0-4635-9750-2d332984b653",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "j0PkUjnkRNypJKTe",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = items;\n\nlet aiMentions = 0;\nlet skillCounts = {};\nlet cities = {};\n\nfor (const job of jobs) {\n\n  if(job.json.ai_mentions === true){\n    aiMentions++;\n  }\n\n  if(job.json.skills){\n    for(const skill of job.json.skills){\n      skillCounts[skill] = (skillCounts[skill] || 0) + 1;\n    }\n  }\n\n  if(job.json.city){\n    cities[job.json.city] = (cities[job.json.city] || 0) + 1;\n  }\n}\n\nconst topSkills = Object.entries(skillCounts)\n  .sort((a,b)=>b[1]-a[1])\n  .slice(0,5)\n  .map(x=>x[0]);\n\nreturn [{\n  json:{\n    total_jobs: jobs.length,\n    ai_mentions: aiMentions,\n    top_skills: topSkills\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        -80
+      ],
+      "id": "268ede92-4218-4567-8693-af37f3365e0d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = items.map(i => i.json);\n\nconst skills = {};\nconst roles = {};\nconst cities = {};\n\njobs.forEach(job => {\n\n  if(job.job_title){\n    roles[job.job_title] = (roles[job.job_title] || 0) + 1;\n  }\n\n  if(job.city){\n    cities[job.city] = (cities[job.city] || 0) + 1;\n  }\n\n  if(job.skills){\n    job.skills.forEach(skill=>{\n      skills[skill] = (skills[skill] || 0) + 1;\n    })\n  }\n\n});\n\nreturn [{\n  json:{\n    total_jobs: jobs.length,\n    top_roles: roles,\n    top_skills: skills,\n    cities: cities\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        80
+      ],
+      "id": "19b36b03-2c08-4b40-babe-a93487a74bc2",
+      "name": "Analysis"
+    },
+    {
+      "parameters": {
+        "collection": "scraped_jobs",
+        "options": {},
+        "query": "={}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1264,
+        240
+      ],
+      "id": "a659e77d-c889-481e-8eb5-2e88444131c5",
+      "name": "Find documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "zvbCQEmNz4ySnAK7",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = items;\n\nlet roleMap = {};\n\nfor (const job of jobs) {\n\n  const title = job.json.job_title;\n\n  if (!roleMap[title]) {\n    roleMap[title] = {\n      count:0,\n      skills:{}\n    };\n  }\n\n  roleMap[title].count++;\n\n  if(job.json.skills){\n    for(const skill of job.json.skills){\n      roleMap[title].skills[skill] =\n        (roleMap[title].skills[skill] || 0) + 1;\n    }\n  }\n}\n\nlet roles = [];\n\nfor(const role in roleMap){\n\n  const skills = Object.entries(roleMap[role].skills)\n    .sort((a,b)=>b[1]-a[1])\n    .slice(0,6)\n    .map(s=>s[0]);\n\n  roles.push({\n    role,\n    job_count:roleMap[role].count,\n    top_skills:skills\n  });\n}\n\nreturn [{json:{market_roles:roles}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        240
+      ],
+      "id": "e16c803c-6004-4d3b-896f-98bfc8b9a23d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a workforce career analysis agent.\n\nUser profile:\nRole: {{ $('Find documents2').item.json.job_title }}\nSkills: {{ $('Find documents2').item.json.tools_used }}\nWork description:{{ $('Find documents2').item.json.work_description }}\n\nMarket role clusters:{{ JSON.stringify($json.market_roles, null, 2) }}\n\nTasks:\n1. Identify closest market roles.\n2. Determine transferable skills.\n3. Identify missing skills.\n4. Suggest the best next role.\n\nReturn ONLY this JSON (no explanation):\n\n{\n \"closest_roles\": [\"\",\"\"],\n \"transferable_skills\": [\"\",\"\"],\n \"skill_gaps\": [\"\",\"\"],\n \"recommended_role\": \"\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1648,
+        240
+      ],
+      "id": "029f8366-1db4-434d-8726-768f9d56e78d",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        400
+      ],
+      "id": "ea4c87b4-3f39-4358-8b4e-bee107676d59",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "kUfDGvOpH2gnzfZs",
+          "name": "Groq account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('AI Agent1').item.json.output }}\n\nUse the Mongo course (NPTEL + SWAYAM database) to find relevant courses for those skill gaps.\n\nCreate a reskilling plan that can be completed in under 4 months.\n\nRules:\n• Use only courses returned by the Mongo tool\n• Do NOT invent courses\n\nReturn ONLY this JSON:\n\n{\n\"recommended_role\": \"\",\n\"skill_gaps\": [],\n\"courses\": [\n{\n\"course\": \"\",\n\"platform\": \"\",\n\"duration_weeks\": \"\"\n}\n],\n\"learning_plan\": [\n{\"week\":\"1-2\",\"focus\":\"\"},\n{\"week\":\"3-6\",\"focus\":\"\"},\n{\"week\":\"7-12\",\"focus\":\"\"}\n]\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2144,
+        224
+      ],
+      "id": "736587d3-484d-4c12-bb0b-2aa20813573e",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        368
+      ],
+      "id": "25f973a9-7a54-4663-8e44-8411a2a1ffb2",
+      "name": "Groq Chat Model3",
+      "credentials": {
+        "groqApi": {
+          "id": "kUfDGvOpH2gnzfZs",
+          "name": "Groq account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "nptel and swayam",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1952,
+        240
+      ],
+      "id": "ea7c66ab-2fc8-4641-b650-456101a9cd10",
+      "name": "Find documents1",
+      "credentials": {
+        "mongoDb": {
+          "id": "zvbCQEmNz4ySnAK7",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You extract job market search parameters.\n\nUser query:\n{{ $node[\"Webhook1\"].json.message }}\n\nExtract:\n1. job role\n2. city\n\nReturn ONLY JSON:\n\n{\n \"role\": \"\",\n \"city\": \"\"\n}\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1440,
+        528
+      ],
+      "id": "1ddea869-aa2f-46f1-81e2-8d6622fdd21a",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1376,
+        720
+      ],
+      "id": "6e3e6ec3-57de-484f-bd3b-db7bcee6fe34",
+      "name": "Groq Chat Model4",
+      "credentials": {
+        "groqApi": {
+          "id": "j0PkUjnkRNypJKTe",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "scraped_jobs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1792,
+        528
+      ],
+      "id": "02ef6019-6678-4ca0-9a16-97fa6b18fb4d",
+      "name": "Find documents4",
+      "credentials": {
+        "mongoDb": {
+          "id": "zvbCQEmNz4ySnAK7",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a job market analysis assistant.\n\nYou receive:\n\n1. Extracted search parameters from another AI agent.\n2. A list of scraped job postings.\n\nUser parameters:\n\n{{ $(\"Webhook1\").item.json.message }}\n\nJob dataset:\n{{ JSON.stringify(\n$items(\"Find documents4\").map(i => ({\n  job_title: i.json.job_title,\n  company: i.json.company,\n  city: i.json.city,\n  skills: i.json.skills\n}))\n)}}\n\nUser question:\n{{ $node[\"Webhook1\"].json.message }}\n\nTasks:\n1. Filter jobs matching the role (semantic similarity allowed).\n2. Filter by city if provided.\n3. Count total matching jobs.\n4. Identify the most common skills.\n5. Identify top companies hiring.\n\nRespond exactly in this format:\n\nTotal Jobs: <number>\n\nTop Companies:\n- company1\n- company2\n\nTop Skills:\n- skill1\n- skill2\n\nAnswer:\n<short one-sentence answer>",
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2000,
+        528
+      ],
+      "id": "c1a0aef6-951c-4bf6-bd2d-4c1ce7d2cdc9",
+      "name": "AI Agent4"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        736
+      ],
+      "id": "7f9a4cd0-1170-4d7e-8122-1fe17b6bcde3",
+      "name": "Groq Chat Model5",
+      "credentials": {
+        "groqApi": {
+          "id": "kUfDGvOpH2gnzfZs",
+          "name": "Groq account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "clerk_id": "user_3AZIpDbkc0jYj39kHWx4nBP5IBy",
+          "message": "How many jobs of data scientist are there?"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Find documents2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find documents2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Find documents3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find documents",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find documents3": {
+      "main": [
+        [
+          {
+            "node": "Analysis",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "MongoDB Atlas Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB Atlas Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Retriever",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Retriever": {
+      "ai_retriever": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "ai_retriever",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Question and Answer Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analysis": {
+      "main": [
+        []
+      ]
+    },
+    "Find documents": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Find documents1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find documents1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Find documents4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find documents4": {
+      "main": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "be2cb428-306d-49f9-8c67-5839afbd22ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5664a791f7b4942aa10f3d6e733998912bf4112532c77254a72f4144f279c8e1"
+  },
+  "id": "g5533egaM4ej9MmS",
+  "tags": []
+}

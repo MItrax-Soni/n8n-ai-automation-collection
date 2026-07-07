@@ -1,0 +1,333 @@
+{
+  "name": "SSL certificate Expiry Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 120792387,
+          "mode": "list",
+          "cachedResultName": "SSL Expiry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=120792387"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "URL": "={{ $json.params.domain }}",
+            "Expiry Date": "={{ $json.message.valid_to }}"
+          },
+          "matchingColumns": [
+            "URL"
+          ],
+          "schema": [
+            {
+              "id": "Row_Number",
+              "displayName": "Row_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Expiry Date",
+              "displayName": "Expiry Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3390c8cb-c31e-48ee-99dc-59fb73901b41",
+      "name": "URLs to Monitor",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        380,
+        100
+      ],
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "6b136cab-834b-429e-87c3-b91b0b5be65b",
+      "name": "Weekly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -580,
+        360
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 120792387,
+          "mode": "list",
+          "cachedResultName": "SSL Expiry",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=120792387"
+        },
+        "options": {}
+      },
+      "id": "315ee9f7-0021-4fe4-8e14-bd587b272bc6",
+      "name": "Fetch URLs",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -320,
+        360
+      ],
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "ee6e2ce8-569a-4f1f-91b5-2c55f605a16b",
+              "operator": {
+                "type": "dateTime",
+                "operation": "beforeOrEquals"
+              },
+              "leftValue": "={{ $json.message.valid_to }}",
+              "rightValue": "={{ new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }}\n"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ae7133ff-c960-48b3-a063-fd7fd2544d40",
+      "name": "Expiry Alert",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        180,
+        440
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=SSL Expiry",
+        "message": "=URGENT: SSL Certificate Expiry Notification for {{ $json.params.domain }}\n\n\nDear Administrator,\n\nThis is a courtesy notification that the SSL certificate for your domain {{ $json.params.domain }} is set to expire on {{ $json.message.valid_to }}.\n\nWe recommend renewing the certificate as soon as possible to avoid:\n\n- Browser security warnings for your visitors\n- Potential loss of user trust and traffic\n- Disruptions to secure services or APIs\n\n🔐 Domain: {{ $json.params.domain }}  \n📅 Expiry Date: {{ $json.message.valid_to }}  \n⏳ Time Remaining: {{ Math.ceil((new Date($json.message.valid_to) - Date.now()) / (1000 * 60 * 60 * 24)) }} days\n\nPlease ensure timely renewal to maintain uninterrupted, secure access.\n\nBest regards,  \nSSL Monitoring System\n",
+        "options": {}
+      },
+      "id": "93f782e5-a0a3-4181-bd4f-108c70bae243",
+      "name": "Send Alert Email",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        780,
+        480
+      ],
+      "webhookId": "cd6b6b20-e619-4526-aa69-64754e3d9035",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "group": "internet",
+        "tool": "getDomainCertificate",
+        "domain": "={{ $json.URL }}",
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.uproc",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        360
+      ],
+      "id": "de7dec5e-0727-425e-a2ee-c5f5d81f47cb",
+      "name": "uProc",
+      "credentials": {
+        "uprocApi": {
+          "id": "uHrlmf6hxrP2nGDi",
+          "name": "uProc account - ved"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        500,
+        460
+      ],
+      "id": "b31e53a5-d956-4da2-abb3-6741f48144b9",
+      "name": "Loop Over Items"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Fetch URLs": {
+      "main": [
+        [
+          {
+            "node": "uProc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expiry Alert": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "uProc": {
+      "main": [
+        [
+          {
+            "node": "URLs to Monitor",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Expiry Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send Alert Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Alert Email": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a08cb3da-184d-464a-bac2-1638acfc15ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "9lQgwT0YIUULBs99",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

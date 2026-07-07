@@ -1,0 +1,413 @@
+{
+  "name": "Simple Expense Tracker with n8n Chat, AI Agent and Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful accountant. Use save to db tool to save expense message to DB.\n",
+          "maxIterations": 3
+        }
+      },
+      "id": "bf223776-715c-4907-b09e-54d404fbfe5e",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        500,
+        0
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9a486c7a-672a-4b6f-869c-baa227694513",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        140,
+        0
+      ],
+      "webhookId": "6a34ec84-459d-4cc4-83b6-06ae4c99dc8f",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b219bd8c-cae9-4721-b768-1fd5e8033739",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        480,
+        260
+      ],
+      "typeVersion": 1.1,
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "5d20cfb0-910e-4e1b-9f22-1a5a3ce33c9e",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        640,
+        260
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "name": "save_expense_in_db",
+        "description": "Call this tool everytime to save expense in db.",
+        "workflowId": {
+          "__rl": true,
+          "value": "Ue6LKpj02MvFJ1Gn",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "input1"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "0b5515d6-1db2-49a6-92d3-d0ac92465911",
+      "name": "Parse msg and save to Sheets",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "position": [
+        800,
+        260
+      ],
+      "notesInFlow": true,
+      "typeVersion": 2,
+      "notes": "Make sure that this SAME workflow is chosen in the Workflow dropdown!"
+    },
+    {
+      "parameters": {
+        "text": "=convert expense to JSON:  \n\n{{ $json.query }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "cost",
+              "type": "number",
+              "description": "expense or income cost",
+              "required": true
+            },
+            {
+              "name": "descr",
+              "description": "description of expense or income",
+              "required": true
+            },
+            {
+              "name": "date",
+              "type": "date",
+              "description": "date in UTC format. ",
+              "required": true
+            },
+            {
+              "name": "type",
+              "description": "If is in expense or income",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9d72dda2-abfc-4f8e-8f05-dbac8faa338c",
+      "name": "Expense text to JSON parser",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "position": [
+        520,
+        500
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 958270414,
+          "mode": "list",
+          "cachedResultName": "AI-Expense",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=958270414"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Type ": "={{ $json.type }}",
+            "Cost": "={{ $json.cost }}",
+            "Date": "={{ $json.date }}",
+            "Descr": "={{ $json.descr }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cost",
+              "displayName": "Cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Descr",
+              "displayName": "Descr",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Type ",
+              "displayName": "Type ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4ec2d470-def7-4c30-a568-f5cad00d28c9",
+      "name": "Save expense into Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1100,
+        500
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      },
+      "notes": "Do not forget to Clone the Google Sheet and re-link this node to your sheet!"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        700
+      ],
+      "id": "bcf137a6-2c32-47e2-8ad9-5538e74b7b05",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        500
+      ],
+      "id": "c4169072-d420-4609-bb6d-143f8d0cd7a1",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ac5a845b-b56c-435c-b349-c1b9d41b3b85",
+              "name": "cost",
+              "value": "={{ $json.output.cost }}",
+              "type": "number"
+            },
+            {
+              "id": "2bee4629-ce03-4231-b17f-5fee71d3dfcc",
+              "name": "descr",
+              "value": "={{ $json.output.descr }}",
+              "type": "string"
+            },
+            {
+              "id": "41141588-4095-46c1-8570-470bc5e4883f",
+              "name": "date",
+              "value": "={{ $json.output.date }}",
+              "type": "string"
+            },
+            {
+              "id": "016dae98-6412-477f-96ad-36568eb612c8",
+              "name": "type",
+              "value": "={{ $json.output.type }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        500
+      ],
+      "id": "c682ffdf-8bd7-4426-ae58-3a9a1b1a4739",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse msg and save to Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expense text to JSON parser": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Expense text to JSON parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Expense text to JSON parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Save expense into Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1040f209-dca5-46c8-be69-3fd02b763050",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "Ue6LKpj02MvFJ1Gn",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

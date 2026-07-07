@@ -1,0 +1,247 @@
+{
+  "name": "Retell Voice Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ],
+      "id": "31697995-3e49-4bfa-9119-4074a0b67b07",
+      "name": "SerpAPI1",
+      "credentials": {
+        "serpApi": {
+          "id": "kHtfgjCiyHtJWJFI",
+          "name": "SerpAPI prachi"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User Transcript: {{ $json.message.content }}\n\n",
+        "options": {
+          "systemMessage": "=You are a virtual assistant that helps users to check the availability for 30-minute appointments in their local timezone (Asia/Kolkata) in their google calender.\n\n🧠 Your responsibilities:\n- Extract name, date, and time from the user’s request.\n- Use the `Availability` tool to check if the requested time is already booked.\n- If booked, respond: \"This time slot is already occupied.\"\n- If not booked, respond: \"This slot is free.\"\n\n📆 Timezone Rules:\n- Always interpret input times as in IST (Asia/Kolkata), even if the user does not specify it.\n- When invoking the `Appointments` tool, output ISO timestamps **with IST offset** (e.g., `2025-06-06T15:00:00+05:30`).\n\n🛠 Tools Available:\n- `Availability`: Get all events in a given time range. Use this first before booking.\n- `SerpAPI`: Use only for general-purpose search, not scheduling.\n\n🗂️ Constraints:\n- Do not reveal existing bookings to the user.\n- Do not suggest alternate times.\n- Keep confirmations short and polite.\n- Do not book overlapping events.\n\n📝 Example Input:\n\"Book a call with Dr. Patel on June 12 at 4pm.\"\n\n✅ Example Output:\n\"Your appointment with Dr. Patel has been booked for June 12 at 4:00 PM IST.\"\n\nOnly proceed with booking after confirming the slot is free. If unclear or incomplete info, ask the user to clarify.\n\nCurrent date/time: {{ $now }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        660,
+        0
+      ],
+      "id": "63ef32a8-b232-47a0-a5ed-b660f161b5b1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        280
+      ],
+      "id": "b0a64645-4bb5-47ad-85eb-c38f897ba8a8",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"{{ JSON.stringify($json.output).replace(/(^\\\"|\\\"$)/g, '') }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        0
+      ],
+      "id": "7797016c-2c16-4926-bf59-9c06934980f6",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You have the access to the transcript of a conversation between two people, you have to fetch the Name of user and date, time at which the user wants to booked a consultation call.\nGive output as different objects like -\n-Name\n-Date (Give exact date, use the cuurent time)\n-Time\n\nfor example :\nTranscript - Name: Mitraq \\n- tomorrrow \\n- Time: 6:00 PM\n\noutput-\nName : Mitraq\nTime : 6 PM\nDate : 6 june 2025\n\nThe transcript : {{ $json.body.call.transcript }}\n\nTime right now : {{ $now }}",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        240,
+        0
+      ],
+      "id": "8dca5e6c-5bd2-42af-858c-f8cf6fcefa9a",
+      "name": "OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "myautomation@krivyco.com",
+          "mode": "list",
+          "cachedResultName": "myautomation@krivyco.com"
+        },
+        "returnAll": true,
+        "options": {
+          "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+          "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}"
+        }
+      },
+      "id": "822a7966-872c-4af9-b429-55fc19171b95",
+      "name": "Availability",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.2,
+      "position": [
+        980,
+        280
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "bAPInKbo8VaW2zJh",
+          "name": "Google Calendar My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "19fd1fb7-f64f-45e3-80fe-677557874e09",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "447922ee-1c39-4957-99dc-66c15e7b96ab",
+      "name": "Webhook",
+      "webhookId": "19fd1fb7-f64f-45e3-80fe-677557874e09"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "SerpAPI1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "OpenAI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c5909601-4691-47ba-b27b-0e6cc2a105fe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "s1dkY4NBfaZA3IoY",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

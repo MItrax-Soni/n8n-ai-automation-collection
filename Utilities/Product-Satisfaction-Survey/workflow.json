@@ -1,0 +1,1791 @@
+{
+  "name": "Create Product Satisfaction Surveys with Telegram, Google Sheets and AI",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "17c16219-a964-4a94-920c-11a1d40ad352",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "position": [
+        680,
+        760
+      ],
+      "webhookId": "1b9f2217-7c53-4440-b62b-aafcf1e1d45d",
+      "typeVersion": 1.1,
+      "credentials": {
+        "telegramApi": {
+          "id": "T34WQ2Lp2wS2vgsB",
+          "name": "Product satisfaction survey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $('Get Survey State1').first().json.next_question_idx }}. {{ Object.values($('Get Columns1').first().json)[$('Get Survey State1').first().json.next_question_idx+1] }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c12d3f53-ec1e-4e59-8d20-2d4bcf3a22df",
+      "name": "Send Next Question",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        4300,
+        600
+      ],
+      "webhookId": "4306c719-0b05-4986-8ea8-8bcda06e0ad1",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "T34WQ2Lp2wS2vgsB",
+          "name": "Product satisfaction survey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $('Interview Agent1').first().json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "639041c5-a584-4afc-8f37-d65d7f17ac21",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        3280,
+        1240
+      ],
+      "webhookId": "dd1c616f-891c-48d4-8828-e612b13bca63",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "T34WQ2Lp2wS2vgsB",
+          "name": "Product satisfaction survey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "a9f08592-d870-44a4-a7f9-d70193cf721b",
+              "operator": {
+                "type": "object",
+                "operation": "empty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json }}",
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6657599a-aed6-4810-ab5d-3c87e77e92b5",
+      "name": "Has No Record?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1800,
+        960
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "5685829b-a2b2-42c8-b6bc-22eaa03db1d2",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Increment Index1').item.json.is_survey_complete }}",
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "27b5c3eb-feeb-4695-aca0-68f225614f23",
+      "name": "Is Survey Continue?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        3720,
+        760
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "n8n",
+        "key": "={{ $json.cacheKey }}",
+        "options": {}
+      },
+      "id": "886b1a83-cb34-4df0-b891-7d77bd5872ab",
+      "name": "Get State2",
+      "type": "n8n-nodes-base.redis",
+      "position": [
+        1220,
+        760
+      ],
+      "typeVersion": 1,
+      "alwaysOutputData": true,
+      "retryOnFail": false,
+      "credentials": {
+        "redis": {
+          "id": "ih5ceD0UUHHPHQXx",
+          "name": "Redis account - VED"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 360770056,
+          "mode": "list",
+          "cachedResultName": "Redis survey",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=360770056"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRange",
+              "firstDataRow": 1
+            }
+          }
+        }
+      },
+      "id": "a285848b-383b-4f4d-8df0-866c2b1056dd",
+      "name": "Get Columns1",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        3180,
+        760
+      ],
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eYUBWtDasbUROgZq",
+          "name": "Google sheet - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2140b769-2e90-4828-8022-1b0a9baf6e44",
+              "name": "title",
+              "type": "string",
+              "value": "Product Satisfaction Survey"
+            },
+            {
+              "id": "fb7110cb-82d3-4c95-81ba-ac97a26fe05e",
+              "name": "gsheetId",
+              "type": "string",
+              "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4"
+            },
+            {
+              "id": "6d9c4b02-8326-49f4-ac22-24bdec7fdd67",
+              "name": "cacheKey",
+              "type": "string",
+              "value": "=survey_user_{{ $json.message.chat.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b4d77609-8560-4de6-b449-4a88366d27db",
+      "name": "Set Variables1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        860,
+        760
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "f5fa8b7c-fdda-4c6d-b610-e243d6299598",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ ['/start','/next', '/reset'].includes($('Telegram Trigger').first().json.message.text) }}",
+                    "rightValue": "="
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "is_bot_command"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "is_normal_message"
+        }
+      },
+      "id": "17bbee2a-dfcb-4fc0-a8db-4fe4b9139de8",
+      "name": "Message Type1",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        1420,
+        760
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73335bd3-ce50-46c5-8bcf-f7b8cd992208",
+              "name": "command",
+              "type": "string",
+              "value": "={{ $('Telegram Trigger').first().json.message.text.slice($('Telegram Trigger').first().json.message.entities[0].offset, $('Telegram Trigger').first().json.message.entities[0].length ) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a13e2e2b-c772-4a30-ae9b-b333c2dfe6fa",
+      "name": "Get Command1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1620,
+        460
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "6f427c86-090d-429a-bc99-d2dd7753c153",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $('Get Command1').first().json.command === '/start' }}",
+                    "rightValue": "/start"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "new_session"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "bca60df4-278d-4598-afc9-6e8ee61b7ac5",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $('Get Command1').first().json.command === '/next' }}",
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "next_question"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "306e79f8-5f4c-41db-88a4-055b5a63af11",
+      "name": "Bot Actions1",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        1800,
+        460
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Set Variables1').first().json.cacheKey }}_history",
+        "contextWindowLength": 10
+      },
+      "id": "97648c3e-0cc5-4ff6-b64c-fe1904a76fef",
+      "name": "Memory3",
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "position": [
+        3960,
+        760
+      ],
+      "typeVersion": 1.4,
+      "credentials": {
+        "redis": {
+          "id": "ih5ceD0UUHHPHQXx",
+          "name": "Redis account - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6836a5aa-2b51-48cc-8d8f-d64a85d8a52f",
+              "name": "title",
+              "type": "string",
+              "value": "={{ Object.values($json)[1] }}"
+            },
+            {
+              "id": "7b2fdf1b-4f55-4b55-be54-a7b97dd094cb",
+              "name": "num_questions",
+              "type": "number",
+              "value": "={{ Object.keys($json).length - 2 }}"
+            },
+            {
+              "id": "dc6d5c41-0f35-49c9-b9c9-b6b4f2ceb66c",
+              "name": "next_question_idx",
+              "type": "number",
+              "value": "={{ (Number($('Get State3').first().json.data?.current_question_idx) || 0) + 1 }}"
+            },
+            {
+              "id": "8b17703f-fbff-40d2-a7bb-d450f2edfea3",
+              "name": "is_survey_complete",
+              "type": "boolean",
+              "value": "={{ ((Number($('Get State3').first().json.data?.current_question_idx) || 0) + 1) >= (Object.keys($json).length - 1) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a631888e-f5c7-4d7c-aa0c-7145c1f2e918",
+      "name": "Get Survey State1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        3360,
+        760
+      ],
+      "executeOnce": true,
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "insertMode": "override",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a curious and inquisitive researcher conducting a survey with a user.\n* In this conversation, you are only interested in one of the questions from the survey which you will ask.\n* When asking an open-ended question, converse with the user to dig deeper into their answer and reveal insights into the user's experience. Do not ask other questions which do not try to expand the user's answer to the initial question.\n* If this is closed-ended question, it is okay to receive a static response and move on to the next question.\n* Only the initial question is numbered, following questions or messages should not be numbered or bulletpointed.\n* If the user goes off-topic, doesn't want to answer the question or wants to do something else which is not related to the survey, then ignore what they say/ask and politely repeat the question."
+            },
+            {
+              "type": "ai",
+              "message": "={{ $('Get Survey State1').first().json.next_question_idx }}. {{ Object.values($('Get Columns1').first().json)[$('Get Survey State1').first().json.next_question_idx+1] }}"
+            }
+          ]
+        }
+      },
+      "id": "931bb793-99c9-4a6f-89e8-3172d45180ed",
+      "name": "Reset Agent Memory1",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "position": [
+        3980,
+        600
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Set Variables1').first().json.cacheKey }}_history",
+        "contextWindowLength": 100
+      },
+      "id": "caac2489-6f09-42b5-a0ea-f06cd9aac335",
+      "name": "Memory4",
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "position": [
+        2860,
+        1400
+      ],
+      "typeVersion": 1.4,
+      "credentials": {
+        "redis": {
+          "id": "ih5ceD0UUHHPHQXx",
+          "name": "Redis account - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Set Variables1').first().json.cacheKey }}",
+        "value": "={{\n{\n  \"has_session\": true,\n  \"session_createdAt\": $now,\n  \"current_question_idx\": 0\n}\n}}",
+        "keyType": "hash"
+      },
+      "id": "bfdb1247-9e03-458e-81a8-d64c846808ec",
+      "name": "Start Session1",
+      "type": "n8n-nodes-base.redis",
+      "position": [
+        2180,
+        320
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "redis": {
+          "id": "ih5ceD0UUHHPHQXx",
+          "name": "Redis account - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "data",
+        "key": "={{ $('Set Variables1').first().json.cacheKey }}",
+        "options": {}
+      },
+      "id": "079c2724-6264-49da-9291-5866a01b696a",
+      "name": "Get State3",
+      "type": "n8n-nodes-base.redis",
+      "position": [
+        3000,
+        760
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "redis": {
+          "id": "ih5ceD0UUHHPHQXx",
+          "name": "Redis account - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Set Variables1').first().json.cacheKey }}",
+        "value": "={{\n{\n  \"current_question_idx\": $json.next_question_idx < $json.num_questions\n    ? $json.next_question_idx\n    : $json.num_questions,\n  \"session_updated\": $now,\n}\n}}",
+        "keyType": "hash"
+      },
+      "id": "abe0867e-dcf2-4a51-9f44-d1d519296d5d",
+      "name": "Increment Index1",
+      "type": "n8n-nodes-base.redis",
+      "position": [
+        3540,
+        760
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "redis": {
+          "id": "ih5ceD0UUHHPHQXx",
+          "name": "Redis account - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').first().json.message.text }}",
+        "options": {}
+      },
+      "id": "08dc3325-fe98-46d7-9a85-1bbdaa0f30f9",
+      "name": "Interview Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2780,
+        1240
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?gid=360770056#gid=360770056",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "id": "c5ec9322-2a67-4e7e-b21e-815025bbe7df",
+      "name": "Get Record1",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1620,
+        960
+      ],
+      "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eYUBWtDasbUROgZq",
+          "name": "Google sheet - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8069d106-0918-4bc3-9f49-789322129136",
+              "name": "payload",
+              "type": "string",
+              "value": "={{\n[\n  Object.values($('Get Record1').first().json)[Number($('Get State2').item.json.n8n.current_question_idx || 0) + 1],\n  'User: ' + $('Telegram Trigger').first().json.message.text,\n].join('\\n\\n').trim()\n}}\n"
+            },
+            {
+              "id": "d25c278c-d3a9-4a5a-9f49-01ee3ca8285a",
+              "name": "cell",
+              "type": "string",
+              "value": "={{\n'abcdefghijklmnopqrstuvxyz'.toUpperCase().split('')[$('Message Type1').item.json.n8n.current_question_idx]\n}}{{ $('Get Record1').first().json.row_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8658f3fb-1a32-4a32-bfec-3865de3d9ac7",
+      "name": "Append Responses1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2180,
+        1140
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Set Variables1').first().json.gsheetId }}/values/Redis!{{ $('Append Responses1').first().json.cell }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "valueInputOption",
+              "value": "RAW"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  \"range\": `Redis!${$('Append Responses1').first().json.cell}`,\n  \"majorDimension\": \"ROWS\",\n  \"values\": [[\n    $('Append Responses1').first().json.payload + '\\n\\nAgent: ' + $('Interview Agent1').first().json.output]]\n}\n}}",
+        "options": {}
+      },
+      "id": "6d0c3b82-4181-4593-a1b9-4dae98774cc3",
+      "name": "Update Answer2",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3100,
+        1240
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eYUBWtDasbUROgZq",
+          "name": "Google sheet - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "data",
+        "key": "={{ $('Set Variables1').item.json.cacheKey }}_history",
+        "options": {}
+      },
+      "id": "6eb73260-555c-4918-a16e-31ce2153824e",
+      "name": "Get Last Bot Message1",
+      "type": "n8n-nodes-base.redis",
+      "position": [
+        2000,
+        1140
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "redis": {
+          "id": "ih5ceD0UUHHPHQXx",
+          "name": "Redis account - VED"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Execution Data2').item.json.gsheetId }}/values/Redis!{{ $('Append Responses1').first().json.cell }}?valueInputOption=RAW\n\n\n\n",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "valueInputOption",
+              "value": "RAW"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"range\": \"Redis!{{ $('Append Responses1').first().json.cell }}\",\n  \"majorDimension\": \"ROWS\",\n  \"values\": [\n    [\n      {{ [\n        Object.values($('Get Record1').first().json)[Number($('Get State2').item.json.n8n.current_question_idx || 0) + 1],\n        'User: ' + $('Telegram Trigger').item.json.message.text\n      ].join('\\n\\n') | json }}\n    ]\n  ]\n}\n",
+        "options": {}
+      },
+      "id": "b2f990ad-396b-4289-b55a-17f636291db0",
+      "name": "Update Answer3",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2760,
+        880
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eYUBWtDasbUROgZq",
+          "name": "Google sheet - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "68897391-22bc-4707-8f0b-516276ed32e6",
+      "name": "Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2740,
+        1400
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "5oNaHXZqlq8z9CMM",
+          "name": "OpenAi main account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "6ac2fad3-17e7-413d-9b43-3c54cf0c66c0",
+      "name": "Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2340,
+        1300
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "5oNaHXZqlq8z9CMM",
+          "name": "OpenAi main account "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "=AI: {{ $('Get Last Bot Message1').item.json.data?.first().parseJson().data.content ?? ''}}\nUSER: {{ $('Telegram Trigger').first().json.message.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "should_not_ask_followup_questions",
+              "description": "=Either\n* The user was asked a close-ended question and gave an adequate static response\n* There are no further insights to be learned from the user's answer"
+            },
+            {
+              "category": "should_ask_followup_questions",
+              "description": "=Either one of\n* There are possibly more insights to be learned from the user's answer if we enquire. hint: did the user explaied or justified their answer?\n* The user didn't answer the question"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "26cd37ff-1e5c-40ae-be7b-769ede8fc1e0",
+      "name": "Should Follow Up?1",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "position": [
+        2360,
+        1140
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "jobType",
+              "value": "=state_message"
+            },
+            {
+              "key": "gsheetId",
+              "value": "={{ $json.gsheetId }}"
+            },
+            {
+              "key": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "key": "fromId",
+              "value": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+            }
+          ]
+        }
+      },
+      "id": "a1a06b7f-d981-4860-8b04-a18d0c225ac4",
+      "name": "Execution Data2",
+      "type": "n8n-nodes-base.executionData",
+      "position": [
+        1040,
+        760
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 360770056,
+          "mode": "list",
+          "cachedResultName": "Redis survey",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=360770056"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $('Get State2').item.json.n8n.current_question_idx }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "What's your name?",
+              "displayName": "What's your name?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What were the main factors that influenced your decision to purchase the DJI Mini 2?",
+              "displayName": "What were the main factors that influenced your decision to purchase the DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Did you compare the DJI Mini 2 with other drone models before purchasing? If yes, which other drone models were you considering?",
+              "displayName": "Did you compare the DJI Mini 2 with other drone models before purchasing? If yes, which other drone models were you considering?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What ultimately convinced you to choose the DJI Mini 2 over other options?",
+              "displayName": "What ultimately convinced you to choose the DJI Mini 2 over other options?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "How satisfied are you with the DJI Mini 2?",
+              "displayName": "How satisfied are you with the DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "What features do you like most about the DJI Mini 2?",
+              "displayName": "What features do you like most about the DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Are there any features you feel are missing or could be improved?",
+              "displayName": "Are there any features you feel are missing or could be improved?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Have you experienced any technical issues with the DJI Mini 2?",
+              "displayName": "Have you experienced any technical issues with the DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "How likely are you to recommend the DJI Mini 2 to others?",
+              "displayName": "How likely are you to recommend the DJI Mini 2 to others?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Where did you purchase your DJI Mini 2?",
+              "displayName": "Where did you purchase your DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "How was your overall purchase experience?",
+              "displayName": "How was your overall purchase experience?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Did you find all the information you needed before purchasing?",
+              "displayName": "Did you find all the information you needed before purchasing?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "If you interacted with DJI customer support, how would you rate the experience?",
+              "displayName": "If you interacted with DJI customer support, how would you rate the experience?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "How can DJI improve the Mini 2 or future drone models?",
+              "displayName": "How can DJI improve the Mini 2 or future drone models?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "How can DJI improve the overall shopping and customer service experience?",
+              "displayName": "How can DJI improve the overall shopping and customer service experience?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Any additional comments or feedback?",
+              "displayName": "Any additional comments or feedback?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "51e3b143-a94f-4962-93f9-159a8f22320d",
+      "name": "Create Record2",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2000,
+        760
+      ],
+      "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eYUBWtDasbUROgZq",
+          "name": "Google sheet - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 1. Initiate Survey by Inviting User to Chat\n[Learn more about the chat trigger](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.chattrigger/)\n\nTo present the survey to the user, we'll use n8n's builtin hosted chat. Survey questions are predefined and pulled from Google Sheet. Finally, for state and session management such as tracking which question we're asking, we'll use Redis as it's a fast write and ready database suitable for our chat.",
+        "height": 500,
+        "width": 760,
+        "color": 7
+      },
+      "id": "5843ba0b-c833-4c47-87ed-62766cc24dee",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        620,
+        520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $('Set Variables1').first().json.title }}.\nWelcome! Thank you for taking the time to participate in our survey.\n\nYou'll be asked a couple of pre-defined questions. For each question, we may ask follow-up questions to better understand your situation. If you want to skip to the next question at any time, simply reply with the \"/next\". Your responses will be recorded.\n\nTo start the survey, simply reply with \"/next\".",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b077be8a-bed2-4d30-b44e-434f3a4cde47",
+      "name": "Send Start",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        2340,
+        320
+      ],
+      "webhookId": "c5d13268-df58-450b-84c4-a61cd2e027ed",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "T34WQ2Lp2wS2vgsB",
+          "name": "Product satisfaction survey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=Sorry, that command is unrecognised. The available options are /start or /next.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a106c872-0bd8-43ab-90d2-23bc518981b3",
+      "name": "Send Start1",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        2000,
+        600
+      ],
+      "webhookId": "c5d13268-df58-450b-84c4-a61cd2e027ed",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "T34WQ2Lp2wS2vgsB",
+          "name": "Product satisfaction survey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=Done! Thank you for completing our survey.\nTo start the survey again, use \"/start\".",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "cbb17729-a905-42af-8a9e-673a22b5b1e8",
+      "name": "Completed Survey",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        3960,
+        980
+      ],
+      "webhookId": "409dbc48-4916-415b-8c1b-caf3b359e1e4",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "T34WQ2Lp2wS2vgsB",
+          "name": "Product satisfaction survey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 2. Handle Bot Commands\n[Learn more about the switch node](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.switch/)\n\nOur chatbot can be a mix of traditional chat mechanics and AI agent. Using bot commands, gives the user some control over the flow of the conversation such as skipping to the next question or starting over the survey.",
+        "height": 380,
+        "width": 420,
+        "color": 7
+      },
+      "id": "651e266d-2b42-4d65-b396-2453ff8c887f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1560,
+        240
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 360770056,
+          "mode": "list",
+          "cachedResultName": "Redis",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=360770056"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $('Message Type1').item.json.n8n.current_question_idx }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "What's your name?",
+              "displayName": "What's your name?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What were the main factors that influenced your decision to purchase the DJI Mini 2?",
+              "displayName": "What were the main factors that influenced your decision to purchase the DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Did you compare the DJI Mini 2 with other drone models before purchasing? If yes, which other drone models were you considering?",
+              "displayName": "Did you compare the DJI Mini 2 with other drone models before purchasing? If yes, which other drone models were you considering?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What ultimately convinced you to choose the DJI Mini 2 over other options?",
+              "displayName": "What ultimately convinced you to choose the DJI Mini 2 over other options?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "How satisfied are you with the DJI Mini 2?",
+              "displayName": "How satisfied are you with the DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What features do you like most about the DJI Mini 2?",
+              "displayName": "What features do you like most about the DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Are there any features you feel are missing or could be improved?",
+              "displayName": "Are there any features you feel are missing or could be improved?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Have you experienced any technical issues with the DJI Mini 2?",
+              "displayName": "Have you experienced any technical issues with the DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "How likely are you to recommend the DJI Mini 2 to others?",
+              "displayName": "How likely are you to recommend the DJI Mini 2 to others?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Where did you purchase your DJI Mini 2?",
+              "displayName": "Where did you purchase your DJI Mini 2?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "How was your overall purchase experience?",
+              "displayName": "How was your overall purchase experience?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Did you find all the information you needed before purchasing?",
+              "displayName": "Did you find all the information you needed before purchasing?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "If you interacted with DJI customer support, how would you rate the experience?",
+              "displayName": "If you interacted with DJI customer support, how would you rate the experience?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "How can DJI improve the Mini 2 or future drone models?",
+              "displayName": "How can DJI improve the Mini 2 or future drone models?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "How can DJI improve the overall shopping and customer service experience?",
+              "displayName": "How can DJI improve the overall shopping and customer service experience?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Any additional comments or feedback?",
+              "displayName": "Any additional comments or feedback?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d3852ec5-2a41-484d-8e25-a9492ba23771",
+      "name": "Create Record1",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2020,
+        320
+      ],
+      "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eYUBWtDasbUROgZq",
+          "name": "Google sheet - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 3. Support to Follow-Up Questions\n[Learn more about the Text Classifier node](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.text-classifier/)\n\nDepending on whether the current question is open-ended or closed-ended, we may not require the Agent to spend too much time on the answer. Here we're using the text classifier node to make that judgement call - when closed-ended, we can skip to the next question and when open-ended, we can attempt to dig deeper into the answer.",
+        "height": 420,
+        "width": 440,
+        "color": 7
+      },
+      "id": "75dd9c14-b227-4d01-aed7-4d669aa485ec",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2260,
+        880
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 4. Deeper Insights with a Conversational AI Agent\n[Learn more about the AI Agent](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/)\n\nThe way we utilise the AI in this workflow is by allowing the agent to converse back-and-forth with the user on any given question of the survey. This means answers can be more than just single sentence and can expand to minute-long conversations, producting much deeper insights for the survey.",
+        "height": 500,
+        "width": 700,
+        "color": 7
+      },
+      "id": "fdab6f71-4c2e-4cd7-9b2b-e9ef2cc3163d",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2720,
+        1040
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 5. Managing Conversational Flow with External State\n[Learn more about the Redis node](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.redis/)\n\nWe use Redis as a quick and easy way to store and track the question index (or \"state\") as the user progresses through the survey. To calculate which question should be next or if the survey is complete, we query the spreadsheet row for the user's session and calculate our next state from there. ",
+        "height": 380,
+        "width": 740,
+        "color": 7
+      },
+      "id": "e01ba8c3-b415-4433-80dd-e5495c01f1ab",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2940,
+        520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 6. Resetting Chat Memory for Every Question\n[Learn more about the Chat Memory Manager](https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.memorymanager/)\n\nI discovered that to ensure my agent focused on a specific question when interacting with the user, I needed to clear all previous message context to prevent it from using past references. This is a really unconventional approach to controlling Agent behaviour but from my observation, greatly reduces hallucinations during the conversation.",
+        "height": 520,
+        "width": 620,
+        "color": 7
+      },
+      "id": "a32e423f-a501-4676-aeca-4b4171317d59",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3900,
+        380
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Interview Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Should Follow Up?1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory3": {
+      "ai_memory": [
+        [
+          {
+            "node": "Reset Agent Memory1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory4": {
+      "ai_memory": [
+        [
+          {
+            "node": "Interview Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get State2": {
+      "main": [
+        [
+          {
+            "node": "Message Type1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get State3": {
+      "main": [
+        [
+          {
+            "node": "Get Columns1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Record1": {
+      "main": [
+        [
+          {
+            "node": "Has No Record?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Actions1": {
+      "main": [
+        [
+          {
+            "node": "Create Record1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get State3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Start1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Columns1": {
+      "main": [
+        [
+          {
+            "node": "Get Survey State1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Command1": {
+      "main": [
+        [
+          {
+            "node": "Bot Actions1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Type1": {
+      "main": [
+        [
+          {
+            "node": "Get Command1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Record1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Record1": {
+      "main": [
+        [
+          {
+            "node": "Start Session1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Record2": {
+      "main": [
+        [
+          {
+            "node": "Get State3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has No Record?": {
+      "main": [
+        [
+          {
+            "node": "Create Record2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Last Bot Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Variables1": {
+      "main": [
+        [
+          {
+            "node": "Execution Data2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Session1": {
+      "main": [
+        [
+          {
+            "node": "Send Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Answer2": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Answer3": {
+      "main": [
+        [
+          {
+            "node": "Get State3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execution Data2": {
+      "main": [
+        [
+          {
+            "node": "Get State2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Increment Index1": {
+      "main": [
+        [
+          {
+            "node": "Is Survey Continue?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interview Agent1": {
+      "main": [
+        [
+          {
+            "node": "Update Answer2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Variables1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Responses1": {
+      "main": [
+        [
+          {
+            "node": "Should Follow Up?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Survey State1": {
+      "main": [
+        [
+          {
+            "node": "Increment Index1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Follow Up?1": {
+      "main": [
+        [
+          {
+            "node": "Update Answer3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Interview Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Survey Continue?": {
+      "main": [
+        [
+          {
+            "node": "Reset Agent Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Completed Survey",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset Agent Memory1": {
+      "main": [
+        [
+          {
+            "node": "Send Next Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Last Bot Message1": {
+      "main": [
+        [
+          {
+            "node": "Append Responses1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "b1SmKfkESr8MNuvC"
+  },
+  "versionId": "182656e1-bb2d-4303-a41e-2239608454f9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "0EuQnW5fEWVNRvWa",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

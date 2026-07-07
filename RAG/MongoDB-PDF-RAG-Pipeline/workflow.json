@@ -1,0 +1,265 @@
+{
+  "name": "Store Scraped PDF Documents in MongoDB for RAG System",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "maxPages": 290
+        }
+      },
+      "id": "c738bdea-1745-472c-bcc8-95b4a1665041",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "id": "33336545-6982-4636-8e1f-9e4a334caf21",
+      "name": "Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        912,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "b3f5b8a5-3a4f-4004-80d6-cc00a9a4282a",
+      "name": "Document Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "mongoCollection": {
+          "__rl": true,
+          "mode": "name",
+          "value": "pdf_vectors"
+        },
+        "vectorIndexName": "vector_index",
+        "options": {}
+      },
+      "id": "f72332e8-dcf0-4015-8a46-66e2f6528257",
+      "name": "MongoDB Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreMongoDBAtlas",
+      "typeVersion": 1.3,
+      "position": [
+        736,
+        304
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "V3So8638PpPrJZep",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "pdf_metadata",
+        "fields": "={{ $json.extractedText }}",
+        "options": {}
+      },
+      "id": "10d8e847-0522-4a02-8ae0-876f50477dd1",
+      "name": "Store PDF Metadata",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        912
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "V3So8638PpPrJZep",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "filename",
+              "value": "={{ $json.headers['content-disposition'] || 'unknown.pdf' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "uploadedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "extractedText",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "fileSize",
+              "value": "={{ $json.headers['content-length'] || 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0cf5bc1b-c16b-40a9-9506-79f5bf1a7750",
+      "name": "Prepare Metadata",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        848,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "yo",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "data",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        128,
+        704
+      ],
+      "id": "716a74c5-8db1-486d-b486-eb01ed4f13ec",
+      "name": "On form submission",
+      "webhookId": "12b102e6-526a-46ba-9757-12c17980c953"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        720,
+        544
+      ],
+      "id": "a7441212-1076-4fe5-b63b-97ae35bcc034",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "o7UfjTBDVv8mAs5M",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Document Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "MongoDB Vector Store",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "MongoDB Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Metadata": {
+      "main": [
+        [
+          {
+            "node": "Store PDF Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "MongoDB Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d75201dd-003f-4dd8-bd22-8908baa18db3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "62fb05bd2e34b2820602629e42672f0186c80257ffa457b674ce8fded0602bd3"
+  },
+  "id": "0kvXHsY8ucbcB578",
+  "tags": []
+}

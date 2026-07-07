@@ -1,0 +1,1355 @@
+{
+  "name": "LinkedIn- Job and Candidate Scraping",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "demo",
+        "formDescription": "yo",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Job Title"
+            },
+            {
+              "fieldLabel": "Location"
+            },
+            {
+              "fieldLabel": "Location in short form"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -1180,
+        -460
+      ],
+      "id": "d69f6f97-2a28-4458-8613-7e10a668f4ae",
+      "name": "On form submission",
+      "webhookId": "079994e1-d71f-47ad-95bf-f552d995f2c9"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/actor-tasks/myautomation~indeed-scraper-task/run-sync-get-dataset-items?token=apify_api_...[REDACTED]",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"country\": \"{{ $json['Location in short form'] }}\",\n  \"followApplyRedirects\": false,\n  \"location\": \"{{ $json['Location'] }}\",\n  \"parseCompanyDetails\": false,\n  \"position\": \"{{ $json['Job Title'] }}\",\n  \"saveOnlyUniqueItems\": true,\n  \"maxItems\": 100\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -800,
+        -660
+      ],
+      "id": "f37d2858-c231-4a7d-b040-56e922d0c9d9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/actor-tasks/myautomation~linkedin-job-scraper-task/run-sync-get-dataset-items?token=apify_api_...[REDACTED]",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"datePosted\": \"1 week\",\n    \"keywords\": \"{{ $json[\"Job Title\"] }}\",\n    \"location\": \"{{ $json.Location }}\",\n    \"maxRecords\": 100\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -800,
+        -460
+      ],
+      "id": "f002f85b-70cc-445a-9e3f-d504d11b6770",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/actor-tasks/myautomation~linkedin-profile-bulk-scraper-no-cookies-4-per-1k-task/run-sync-get-dataset-items?token=apify_api_...[REDACTED]",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        -260
+      ],
+      "id": "7f2c721e-f7d9-400b-b71b-2a78b4513133",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/acts/code_crafter~apollo-io-scraper/run-sync-get-dataset-items?token=apify_api_...[REDACTED]",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"getPersonalEmails\": true,\n    \"getWorkEmails\": true,\n    \"totalRecords\": 500,\n    \"url\": \"{{ $json.finalURL }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -360,
+        -260
+      ],
+      "id": "f9df3666-9a0f-46f2-84f6-5588f383c309",
+      "name": "Apollo Scraper"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 274231540,
+          "mode": "list",
+          "cachedResultName": "LinkedIn",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=274231540"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "linkedinURL": "={{ $json.linkedInURL }}",
+            "fullName": "={{ $json.fullName }}",
+            "emailAddress": "={{ $json.emailAddress }}",
+            "seniority": "={{ $json[\"seniority \"] }}",
+            "jobTitle": "={{ $json.jobTitle }}",
+            "companyName": "={{ $json.companyName }}",
+            "location": "={{ $json.location }}",
+            "country": "={{ $json.country }}",
+            "Number": "={{ $json.Number }}",
+            "websiteURL": "={{ $json.websiteURL }}",
+            "businessIndustry": "={{ $json.businessIndustry }}"
+          },
+          "matchingColumns": [
+            "linkedinURL"
+          ],
+          "schema": [
+            {
+              "id": "fullName",
+              "displayName": "fullName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "emailAddress",
+              "displayName": "emailAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedinURL",
+              "displayName": "linkedinURL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "seniority",
+              "displayName": "seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "jobTitle",
+              "displayName": "jobTitle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyName",
+              "displayName": "companyName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "websiteURL",
+              "displayName": "websiteURL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "businessIndustry",
+              "displayName": "businessIndustry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        300,
+        -260
+      ],
+      "id": "d94fb4fc-1efc-47fa-b09b-c0a7d516cd74",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NHNOhxtCH2NoyVUP",
+          "name": "Mitrax - gsheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "336074e3-b3b9-4dde-92d7-fb5af51b8ffa",
+              "name": "fullName",
+              "value": "={{ $json.first_name }} {{ $json.last_name }}",
+              "type": "string"
+            },
+            {
+              "id": "da8362c5-75a5-4431-847d-fd4e02112bcc",
+              "name": "emailAddress",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "3c99e0e0-4184-4e85-baa0-8bb85e4e227b",
+              "name": "linkedInURL",
+              "value": "={{ $json.linkedin_url }}",
+              "type": "string"
+            },
+            {
+              "id": "a45af1ff-7026-47a0-a42c-bdb3b27c8e3d",
+              "name": "seniority ",
+              "value": "={{ $json.seniority }}",
+              "type": "string"
+            },
+            {
+              "id": "fa551406-a981-4fbb-babc-aa78ab10010d",
+              "name": "jobTitle",
+              "value": "={{ $json.employment_history[0].title }}",
+              "type": "string"
+            },
+            {
+              "id": "2e8d8d61-bd02-4f24-91f1-707152d99806",
+              "name": "companyName",
+              "value": "={{ $json.employment_history[0].organization_name }}",
+              "type": "string"
+            },
+            {
+              "id": "1295a702-636a-48bd-8bcd-df92162237fb",
+              "name": "location",
+              "value": "={{ $json.city }}, {{ $json.state }}",
+              "type": "string"
+            },
+            {
+              "id": "0072b657-0296-4858-b190-621831943816",
+              "name": "country",
+              "value": "={{ $json.country }}",
+              "type": "string"
+            },
+            {
+              "id": "22ce107c-30ef-4abe-9fab-8d49482da87c",
+              "name": "Number",
+              "value": "={{ $json.organization.primary_phone && $json.organization.primary_phone.sanitized_number && $json.organization.primary_phone.sanitized_number ? $json.organization.primary_phone.sanitized_number : null }}",
+              "type": "string"
+            },
+            {
+              "id": "302b9529-e16b-49ce-bbb6-ae2de90fed93",
+              "name": "websiteURL",
+              "value": "={{ $json.organization_website_url }}",
+              "type": "string"
+            },
+            {
+              "id": "13026de1-0927-44f7-8388-4d525f44974d",
+              "name": "businessIndustry",
+              "value": "={{ $('JSON').item.json.query[0].business[0].replaceAll('+',' ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -140,
+        -260
+      ],
+      "id": "b2c2bcfb-98bc-40c1-bd4f-cf814f240489",
+      "name": "Extract Info"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d8e0d6ed-a83e-4e21-9471-83c9daf97f95",
+              "name": "Job Title",
+              "value": "={{ $json[\"Job Title\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "58727f7e-8afe-4f2f-9a5d-22cbf144047d",
+              "name": "Location",
+              "value": "={{ $json.Location }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -800,
+        -260
+      ],
+      "id": "c1cef837-24b6-4204-9966-84cd438e0d8a",
+      "name": "JSON"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.linkedInURL }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -260
+      ],
+      "id": "2ba7f11a-c0ad-4a55-bc50-2c98fe74c531",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retrieve the input data from node A\nlet inputData = $node[\"JSON\"].json;\n\n// If the input is an array, take the first item\nif (Array.isArray(inputData)) {\n  inputData = inputData[0];\n}\n\n// Extract Job Title and Location, fallback to empty strings if missing\nconst jobTitle = inputData[\"Job Title\"] || \"\";\nconst location = inputData[\"Location\"] || \"\";\nconst businessKeyword = inputData[\"Business\"] || \"\"; // Optional support\n\n// Base URL for Apollo\nconst baseURL = 'https://app.apollo.io/#/people';\n\n// Array to hold the query parameters\nconst queryParts = [];\n\n// Static query parameters\nqueryParts.push('sortByField=recommendations_score');\nqueryParts.push('sortAscending=false');\nqueryParts.push('page=1');\n\n// Helper to encode and add parameter\nconst addParam = (key, value) => {\n  const decodedValue = value.trim().replace(/\\+/g, ' ');\n  queryParts.push(`${key}[]=${encodeURIComponent(decodedValue)}`);\n};\n\n// Add person title\nif (jobTitle) {\n  addParam('personTitles', jobTitle);\n}\n\n// Add location\nif (location) {\n  addParam('personLocations', location);\n}\n\n// Optional: Add business keywords\nif (businessKeyword) {\n  addParam('qOrganizationKeywordTags', businessKeyword);\n}\n\n// Static keyword fields\nqueryParts.push('includedOrganizationKeywordFields[]=tags');\nqueryParts.push('includedOrganizationKeywordFields[]=name');\n\n// Combine into query string\nconst queryString = queryParts.join('&');\nconst finalURL = `${baseURL}?${queryString}`;\n\n// Return the final URL\nreturn [{ json: { finalURL } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -580,
+        -260
+      ],
+      "id": "da001ed8-50c1-4d68-a547-d7349eae2e7e",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const queries = items.map(item => item.json.linkedinURL); // corrected key\n\nreturn [\n  {\n    json: {\n      queries\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        -260
+      ],
+      "id": "b6b90d3d-0c58-4a0f-97ae-144654aa3fad",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "maxItems": 500
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -260
+      ],
+      "id": "d99f9bab-267e-4a8c-9423-412768cd3657",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "22b0e404-24e6-44ac-9fc1-2d9ed2148b45",
+              "leftValue": "={{ $json.element.openToWork }}",
+              "rightValue": "=true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        -260
+      ],
+      "id": "e9929117-57e3-42dd-9316-3968c191fd1f",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -580,
+        -660
+      ],
+      "id": "2596c74d-8350-4b6c-a6ec-725971733917",
+      "name": "Remove Duplicates1"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -580,
+        -460
+      ],
+      "id": "c6d02fce-083a-450a-9fd5-3b95984f6a28",
+      "name": "Remove Duplicates2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8",
+          "mode": "list",
+          "cachedResultName": "Linkedin Lead Generation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1471613638,
+          "mode": "list",
+          "cachedResultName": "Comp",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8/edit#gid=1471613638"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "salary": "={{ $json.salary }}",
+            "postedAt": "={{ $json.postedAt }}",
+            "externalApplyLink": "={{ $json.externalApplyLink }}",
+            "positionName": "={{ $json.positionName }}",
+            "jobType": "={{ $json.jobType }}",
+            "company": "={{ $json.company }}",
+            "location": "={{ $json.location }}",
+            "rating": "={{ $json.rating }}",
+            "reviewsCount": "={{ $json.reviewsCount }}",
+            "urlInput": "={{ $json.urlInput }}",
+            "url": "={{ $json.url }}",
+            "scrapedAt": "={{ $json.scrapedAt }}",
+            "postingDateParsed": "={{ $json.postingDateParsed }}",
+            "description": "={{ $json.description }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "salary",
+              "displayName": "salary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "postedAt",
+              "displayName": "postedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "externalApplyLink",
+              "displayName": "externalApplyLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "positionName",
+              "displayName": "positionName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "jobType",
+              "displayName": "jobType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reviewsCount",
+              "displayName": "reviewsCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "urlInput",
+              "displayName": "urlInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "scrapedAt",
+              "displayName": "scrapedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "postingDateParsed",
+              "displayName": "postingDateParsed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -360,
+        -660
+      ],
+      "id": "53e73360-93c4-4681-8edb-cfbbd57b3310",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NHNOhxtCH2NoyVUP",
+          "name": "Mitrax - gsheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8",
+          "mode": "list",
+          "cachedResultName": "Linkedin Lead Generation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1471613638,
+          "mode": "list",
+          "cachedResultName": "Comp",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8/edit#gid=1471613638"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "salary": "={{ $json.salary }}",
+            "postedAt": "={{ $json.datePosted }}",
+            "externalApplyLink": "={{ $json.applyUrl }}",
+            "positionName": "={{ $json.function }}",
+            "company": "={{ $json.company.name }}",
+            "location": "={{ $json.location.city }}, {{ $json.location.country }}",
+            "url": "={{ $json.company.url }}",
+            "description": "={{ $json.description }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "salary",
+              "displayName": "salary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "postedAt",
+              "displayName": "postedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "externalApplyLink",
+              "displayName": "externalApplyLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "positionName",
+              "displayName": "positionName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "jobType",
+              "displayName": "jobType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reviewsCount",
+              "displayName": "reviewsCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "urlInput",
+              "displayName": "urlInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "scrapedAt",
+              "displayName": "scrapedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "postingDateParsed",
+              "displayName": "postingDateParsed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -360,
+        -460
+      ],
+      "id": "73c58e93-9b02-4484-b4fc-3fa5926ba253",
+      "name": "Google Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NHNOhxtCH2NoyVUP",
+          "name": "Mitrax - gsheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8",
+          "mode": "list",
+          "cachedResultName": "Linkedin Lead Generation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1530539187,
+          "mode": "list",
+          "cachedResultName": "Candi-S",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8/edit#gid=1530539187"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full name": "={{ $('Loop Over Items').item.json.element.firstName }} {{ $('Loop Over Items').item.json.element.lastName }}",
+            "About": "={{ $('Loop Over Items').item.json.element.about }}",
+            "LinkedinURL": "={{ $('Loop Over Items').item.json.element.linkedinUrl }}",
+            "PHOTO": "={{ $('Loop Over Items').item.json.element.photo }}",
+            "connection": "={{ $('Loop Over Items').item.json.element.connectionsCount }}",
+            "followers": "={{ $('Loop Over Items').item.json.element.followerCount }}",
+            "current position": "={{ $('Loop Over Items').item.json.element.currentPosition[0].companyName }}",
+            "experience": "={{ $json.formattedExperience }}",
+            "education": "={{ $json.formattedEducation }}",
+            "certification": "={{ $json.formattedCertifications }}",
+            "location": "={{ $json.formattedLocation }}",
+            "Headline": "={{ $('Loop Over Items').item.json.element.headline }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full name",
+              "displayName": "Full name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Headline",
+              "displayName": "Headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "About",
+              "displayName": "About",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedinURL",
+              "displayName": "LinkedinURL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "PHOTO",
+              "displayName": "PHOTO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "connection",
+              "displayName": "connection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "followers",
+              "displayName": "followers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "current position",
+              "displayName": "current position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "experience",
+              "displayName": "experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "education",
+              "displayName": "education",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "certification",
+              "displayName": "certification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1880,
+        -400
+      ],
+      "id": "898241b1-4359-4da5-bd0a-52636a2535aa",
+      "name": "Google Sheets3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NHNOhxtCH2NoyVUP",
+          "name": "Mitrax - gsheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.element || {};\nconst output = {};\n\n// ========== Experience ==========\nconst experienceList = input.experience || [];\nlet experienceText = \"\";\n\nexperienceList.forEach((exp, index) => {\n  const position = exp.position || \"N/A\";\n  const company = exp.companyName || \"N/A\";\n  const type = exp.employmentType ? `(${exp.employmentType})` : \"\";\n  const location = exp.location || \"\";\n  const duration = exp.duration || \"\";\n  const start = exp.startDate?.text || \"\";\n  const end = exp.endDate?.text || \"\";\n  const description = exp.description ? `Description: ${exp.description}` : \"\";\n\n  experienceText += `${index + 1}. ${position} at ${company} ${type}\\n`;\n  experienceText += `   ${location}\\n`;\n  experienceText += `   ${start} – ${end} (${duration})\\n`;\n  if (description) experienceText += `   ${description}\\n\\n`;\n});\noutput.formattedExperience = experienceText.trim();\n\n\n// ========== Education ==========\nconst educationList = input.education || [];\nlet educationText = \"\";\n\neducationList.forEach((edu, index) => {\n  const degree = edu.degree || \"N/A\";\n  const field = edu.fieldOfStudy || \"N/A\";\n  const school = edu.schoolName || \"N/A\";\n  const period = edu.period || `${edu.startDate?.text || \"\"} - ${edu.endDate?.text || \"\"}`;\n  const insights = edu.insights || \"\";\n  const description = edu.description ? `Description: ${edu.description}` : \"\";\n\n  let grade = \"\";\n  let activities = \"\";\n\n  if (insights) {\n    const gradeMatch = insights.match(/Grade:\\s*(.+)/i);\n    const actMatch = insights.match(/Activities.*:\\s*(.+)/i);\n    if (gradeMatch) grade = `Grade: ${gradeMatch[1]}`;\n    if (actMatch) activities = `Activities: ${actMatch[1]}`;\n  }\n\n  educationText += `${index + 1}. ${degree} in ${field} at ${school}\\n`;\n  educationText += `   ${period}\\n`;\n  if (grade) educationText += `   ${grade}\\n`;\n  if (activities) educationText += `   ${activities}\\n`;\n  if (description) educationText += `   ${description}\\n`;\n  educationText += `\\n`;\n});\noutput.formattedEducation = educationText.trim();\n\n\n// ========== Certifications ==========\nconst certs = input.certifications || [];\nlet certText = \"\";\n\ncerts.forEach((cert, index) => {\n  const title = cert.title || \"Untitled\";\n  const issuedBy = cert.issuedBy || \"Unknown issuer\";\n  const issuedAt = cert.issuedAt || \"\";\n\n  certText += `${index + 1}. ${title}\\n`;\n  certText += `   Issued by ${issuedBy}${issuedAt ? ` (${issuedAt})` : \"\"}\\n\\n`;\n});\noutput.formattedCertifications = certText.trim();\n\n\n// ========== Location ==========\nconst loc = input.location || {};\nconst parsed = loc.parsed || {};\n\nconst city = parsed.city || \"N/A\";\nconst state = parsed.state || \"N/A\";\nconst country = parsed.country || \"N/A\";\n\noutput.formattedLocation = `City: ${city}\\nState: ${state}\\nCountry: ${country}`;\n\n// Final return\nreturn [{ json: output }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        -335
+      ],
+      "id": "8e901d12-3131-418d-831d-10be296ad3ba",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1400,
+        -260
+      ],
+      "id": "bdb2d031-6a12-4a27-9fa4-fe29df0a9168",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2120,
+        -180
+      ],
+      "id": "22976f67-c827-4980-a8b1-8abe4eceb995",
+      "name": "Wait",
+      "webhookId": "0d47e585-0aaa-4506-a5f3-1840ce43114f"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apollo Scraper": {
+      "main": [
+        [
+          {
+            "node": "Extract Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Info": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Apollo Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates2": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets3": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5aa9f037-7671-4951-8cfe-86e569c9796c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "iVBTKZH7bViLBoLp",
+  "tags": []
+}

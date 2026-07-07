@@ -1,0 +1,1013 @@
+{
+  "name": "Code Z Find  Social Media Links in SECONDS!",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a specialized web intelligence extractor.\n\nYour task is to **extract all email addresses and social media presence** from the following website content chunk.\n\n\\==============================\nHTML Content in chunk:\n{{ $json.htmlChunk }}\n==========================\n\nReturn a structured JSON object in the following format:\n\n```json\n{\n  \"emails\": [],\n\n  \"socialMediaPresence\": {\n    \"Facebook\": {\n      \"urls\": []\n    },\n    \"Instagram\": {\n      \"urls\": []\n    },\n    \"LinkedIn\": {\n      \"urls\": []\n    },\n    \"YouTube\": {\n      \"urls\": []\n    },\n    \"TikTok\": {\n      \"urls\": []\n    },\n    \"Twitter_X\": {\n      \"urls\": []\n    },\n    \"Pinterest\": {\n      \"urls\": []\n    },\n    \"WhatsApp\": {\n      \"urls\": []\n    },\n    \"Telegram\": {\n      \"urls\": []\n    },\n    \"Discord\": {\n      \"urls\": []\n    },\n    \"Reddit\": {\n      \"urls\": []\n    },\n    \"Medium\": {\n      \"urls\": []\n    },\n    \"GitHub\": {\n      \"urls\": []\n    },\n    \"Behance\": {\n      \"urls\": []\n    },\n    \"Dribbble\": {\n      \"urls\": []\n    },\n    \"Vimeo\": {\n      \"urls\": []\n    },\n    \"Snapchat\": {\n      \"urls\": []\n    },\n    \"Threads\": {\n      \"urls\": []\n    },\n    \"Tumblr\": {\n      \"urls\": []\n    }\n  }\n}\n```\n\n### EXTRACTION RULES:\n\n1. **Email Extraction**\n   Use the following regex pattern:\n   `/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g`\n\n   * Look in `href` attributes (`mailto:`), text content, contact forms, and footer areas\n   * Include common prefixes like `info@`, `contact@`, `support@`, `sales@`, `hello@`, `admin@`\n\n2. **Social Media Links Extraction**\n\n   * Look for recognizable domain patterns in `<a href>` and embedded content:\n\n     * Facebook: `facebook.com`\n     * Instagram: `instagram.com`\n     * LinkedIn: `linkedin.com`\n     * YouTube: `youtube.com`\n     * TikTok: `tiktok.com`\n     * Twitter/X: `twitter.com` or `x.com`\n     * Pinterest: `pinterest.com`\n     * WhatsApp: `wa.me`, `whatsapp.com`\n     * Telegram: `t.me`, `telegram.org`\n     * Discord: `discord.com`, `discord.gg`\n     * Reddit: `reddit.com`\n     * Medium: `medium.com`\n     * GitHub: `github.com`\n     * Behance: `behance.net`\n     * Dribbble: `dribbble.com`\n     * Vimeo: `vimeo.com`\n     * Snapchat: `snapchat.com`\n     * Threads: `threads.net`\n     * Tumblr: `tumblr.com`\n\n   * Extract all matching URLs, even if repeated.\n\n### Output Requirements:\n\n* Return only the JSON object.\n* Leave empty arrays for platforms or email if nothing is found.\n\n---\n\nLet me know if you want to expand this to also extract phone numbers or messaging platform handles like Skype or Slack.\n",
+        "hasOutputParser": true,
+        "options": {
+          "maxIterations": 15
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2260,
+        440
+      ],
+      "id": "d9a0d48f-4c8b-472d-afcc-0727ebec5776",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        360
+      ],
+      "id": "79dc588a-0e8b-4b0c-a630-794317c94199",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"email\": [\"info@example.com\", \"support@example.com\"],\n  \"Facebook\": [\"https://facebook.com/example\"],\n  \"Instagram\": [\"https://instagram.com/example\"],\n  \"YouTube\": [\"https://youtube.com/@example\"],\n  \"TikTok\": [\"https://tiktok.com/@example\"],\n  \"Pinterest\": [\"https://pinterest.com/example\"],\n  \"LinkedIn\": [\"https://linkedin.com/company/example\"],\n  \"Reddit\": [\"https://reddit.com/r/example\"],\n  \"X\": [\"https://x.com/example\"],\n  \"Discord\": [\"https://discord.gg/example\"],\n  \"Snapchat\": [\"https://snapchat.com/add/example\"],\n  \"Threads\": [\"https://www.threads.net/@example\"],\n  \"WhatsApp\": [\"https://wa.me/1234567890\"],\n  \"Telegram\": [\"https://t.me/example\"],\n  \"Vimeo\": [\"https://vimeo.com/example\"],\n  \"Tumblr\": [\"https://example.tumblr.com\"],\n  \"Medium\": [\"https://medium.com/@example\"],\n  \"GitHub\": [\"https://github.com/example\"],\n  \"Behance\": [\"https://behance.net/example\"],\n  \"Dribbble\": [\"https://dribbble.com/example\"]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2440,
+        660
+      ],
+      "id": "4a8ec2a0-64de-4e44-8699-0afead672100",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "649c9696-1ec0-42ae-8a28-9ddc66b87235",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2880,
+        200
+      ],
+      "id": "8b681ff2-f0f5-4894-b320-da774dccff20",
+      "name": "Set Output",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        2280,
+        700
+      ],
+      "id": "68678aab-fa11-49c8-af34-41a46cc0d16b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1260,
+        360
+      ],
+      "id": "d0c58e71-4106-4847-b9e4-3a1103858a5a",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        120
+      ],
+      "id": "faced528-090c-411f-8f4b-a976bd00dfef",
+      "name": "Execution Data"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 417927761,
+          "mode": "list",
+          "cachedResultName": "FETCH Social media",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=417927761"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Complete",
+            "facebook": "={{ $json.output.Facebook }}",
+            "instagram": "={{ $json.output.Instagram }}",
+            "youtube": "={{ $json.output.YouTube }}",
+            "tiktok": "={{ $json.output.TikTok }}",
+            "pinterest": "={{ $json.output.Pinterest }}",
+            "linkedin": "={{ $json.output.LinkedIn }}",
+            "reddit": "={{ $json.output.Reddit}}",
+            "Github": "={{ $json.output.GitHub }}",
+            "Email": "={{ $json.output.emails }}",
+            "X(Twitter)": "={{ $json.output.X }}",
+            "Discord": "={{ $json.output.Discord }}",
+            "Snapchat": "={{ $json.output.Snapchat }}",
+            "Threads": "={{ $json.output.Threads }}",
+            "WhatsApp ": "={{ $json.output.WhatsApp }}",
+            " Telegram ": "={{ $json.output.Telegram }}",
+            " Medium": "={{ $json.output.Medium }}",
+            "XID": "={{ $json.XID }}"
+          },
+          "matchingColumns": [
+            "XID"
+          ],
+          "schema": [
+            {
+              "id": "XID",
+              "displayName": "XID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook",
+              "displayName": "facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "instagram",
+              "displayName": "instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "youtube",
+              "displayName": "youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tiktok",
+              "displayName": "tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "X(Twitter)",
+              "displayName": "X(Twitter)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "linkedin",
+              "displayName": "linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pinterest",
+              "displayName": "pinterest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Github",
+              "displayName": "Github",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reddit",
+              "displayName": "reddit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Discord",
+              "displayName": "Discord",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Snapchat",
+              "displayName": "Snapchat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Threads",
+              "displayName": "Threads",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "WhatsApp ",
+              "displayName": "WhatsApp ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " Telegram ",
+              "displayName": " Telegram ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " Medium",
+              "displayName": " Medium",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3920,
+        860
+      ],
+      "id": "8506bbed-da26-4067-bbdb-3c7e9f77cf71",
+      "name": "Update Row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 417927761,
+          "mode": "list",
+          "cachedResultName": "FETCH Social media",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=417927761"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "XID": "={{ $('Loop Over Items').item.json.XID }}",
+            "Status": "Error",
+            "Website": "={{ $('Loop Over Items').item.json.Website }}"
+          },
+          "matchingColumns": [
+            "XID"
+          ],
+          "schema": [
+            {
+              "id": "XID",
+              "displayName": "XID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "facebook",
+              "displayName": "facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "instagram",
+              "displayName": "instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "youtube",
+              "displayName": "youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tiktok",
+              "displayName": "tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "X(Twitter)",
+              "displayName": "X(Twitter)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "linkedin",
+              "displayName": "linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "pinterest",
+              "displayName": "pinterest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Github",
+              "displayName": "Github",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reddit",
+              "displayName": "reddit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Discord",
+              "displayName": "Discord",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Snapchat",
+              "displayName": "Snapchat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Threads",
+              "displayName": "Threads",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "WhatsApp ",
+              "displayName": "WhatsApp ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " Telegram ",
+              "displayName": " Telegram ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " Medium",
+              "displayName": " Medium",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3240,
+        700
+      ],
+      "id": "7188644b-b317-40a6-9856-7c8f67184a3d",
+      "name": "Update Row - Fail",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 417927761,
+          "mode": "list",
+          "cachedResultName": "FETCH Social media",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=417927761"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        440,
+        380
+      ],
+      "id": "7beeea10-08ce-47f9-a037-97642b5acd14",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "xYYsv5c9bF51nkLr",
+          "name": "Google Sheets My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "40fcbd34-fe69-48a6-974e-763307b8c388",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "TO-DO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        380
+      ],
+      "id": "b05ae13d-9b88-45a6-9c99-7059fe441ce1",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        640
+      ],
+      "id": "30d8eca4-2718-4390-9356-c133711d4a47",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "functionCode": "return items.map(item => {\n  const raw = item.json[\"Website\"];\n\n  // Handle empty or invalid values\n  if (typeof raw !== \"string\" || raw.trim() === \"\") {\n    return {\n      json: {\n        ...item.json,\n        fetchUrl: null\n      }\n    };\n  }\n\n  let rawUrl = raw.trim();\n\n  // Ensure URL starts with http/https\n  if (!rawUrl.startsWith(\"http://\") && !rawUrl.startsWith(\"https://\")) {\n    rawUrl = \"https://\" + rawUrl;\n  }\n\n  // Remove any spaces or hidden characters\n  const cleanedUrl = rawUrl.replace(/\\s/g, \"\");\n\n  return {\n    json: {\n      ...item.json,\n      fetchUrl: cleanedUrl\n    }\n  };\n});\n"
+      },
+      "id": "5a785e82-e758-4559-8a16-b2a89a51d593",
+      "name": "Prepare URLs1",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        900,
+        360
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1960,
+        420
+      ],
+      "id": "027b2442-6fde-4a61-a070-aca8673cd141",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.scraperapi.com",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "0d6aab57507fa9697c8324c01f1fe6d0"
+            },
+            {
+              "name": "url",
+              "value": "={{ $json.Website }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        420
+      ],
+      "id": "f1fcff4d-4382-4b27-8704-c9e87486358c",
+      "name": "HTTP Request",
+      "alwaysOutputData": false,
+      "retryOnFail": false,
+      "executeOnce": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawHtml = $input.first().json.data || \"\"; // HTML content\nconst chunkSize = 50000;\n\n// Get the XID from the main item\nconst xid = $('Loop Over Items').first().json.XID || '';\n\nconst chunks = [];\n\nfor (let i = 0; i < rawHtml.length; i += chunkSize) {\n  chunks.push({\n    json: {\n      htmlChunk: rawHtml.slice(i, i + chunkSize),\n      XID: xid,\n      chunkIndex: i / chunkSize\n    }\n  });\n}\n\nreturn chunks;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        420
+      ],
+      "id": "1ce2bf3a-4877-4d6e-a7b4-ef80d03371fd",
+      "name": "Code",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const merged = {\n  emails: [],\n  Facebook: [],\n  Instagram: [],\n  YouTube: [],\n  TikTok: [],\n  Pinterest: [],\n  LinkedIn: [],\n  Reddit: [],\n  X: [],\n  Discord: [],\n  Snapchat: [],\n  Threads: [],\n  WhatsApp: [],\n  Telegram: [],\n  Medium: [],\n  GitHub: [],\n  Behance: [],\n  Dribbble: [],\n  Vimeo: [],\n  Tumblr: []\n};\n\nconst twitterAliases = ['Twitter_X', 'Twitter', 'X'];\n\nfor (const item of items) {\n  const output = item.json.output || item.json;\n\n  // Merge emails\n  if (Array.isArray(output.emails)) {\n    for (const email of output.emails) {\n      if (typeof email === 'string' && !merged.emails.includes(email)) {\n        merged.emails.push(email);\n      }\n    }\n  }\n\n  // Merge social media links\n  const presence = output.socialMediaPresence || {};\n  for (const platform of Object.keys(presence)) {\n    const urls = presence[platform]?.urls || [];\n\n    let targetKey = platform;\n    if (twitterAliases.includes(platform)) {\n      targetKey = 'X'; // Normalize Twitter variants to 'X'\n    }\n\n    if (!Array.isArray(merged[targetKey])) {\n      merged[targetKey] = [];\n    }\n\n    for (const url of urls) {\n      if (typeof url === 'string' && !merged[targetKey].includes(url)) {\n        merged[targetKey].push(url);\n      }\n    }\n  }\n}\n\n// Get XID from parent loop or item\nconst xid = $('Loop Over Items').first().json.XID || '';\n\nreturn [{\n  json: {\n    output: merged,\n    XID: xid\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2520,
+        160
+      ],
+      "id": "fc9c0051-3d69-41a2-bfac-0fbce7f42bf8",
+      "name": "Code1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Row - Fail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Output": {
+      "main": [
+        [
+          {
+            "node": "Update Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Row": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Row - Fail": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Prepare URLs1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare URLs1": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Set Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4e1c73f1-f914-44d7-8159-4a0e4f8a02f9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "lSXYv75iR8dv76nH",
+  "tags": [
+    {
+      "createdAt": "2025-05-15T08:54:21.427Z",
+      "updatedAt": "2025-05-15T08:54:21.427Z",
+      "id": "8NQkI3XMf7ol4qQa",
+      "name": "Code Z"
+    },
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

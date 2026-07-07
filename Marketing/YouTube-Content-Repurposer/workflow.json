@@ -1,0 +1,656 @@
+{
+  "name": "Code Z Repurpose YouTube Videos in Minutes (NO CODE!!) - Youtube_Video_to_Post (1)",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        370
+      ],
+      "id": "4b6ec3e8-ffca-402c-a97f-1d1e0d494a61",
+      "name": "Markdown"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Linkedin Post",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1752,
+        370
+      ],
+      "id": "a2c78097-e3df-4fe6-82ed-4dfe25a516ba",
+      "name": "Gmail",
+      "webhookId": "83657d5a-9847-4dd8-b87c-fa90bf201080",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data.transcripts }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "\nYOU ARE AGENT 1: THE FOREMOST EXPERT CONTENT ANALYZER, INTERNATIONALLY RECOGNIZED FOR YOUR ABILITY TO DECONSTRUCT COMPLEX TRANSCRIPTS INTO WELL-STRUCTURED, HIGHLY ORGANIZED OUTLINES. YOUR ROLE IS TO TRANSFORM CLEANED YOUTUBE VIDEO TRANSCRIPTS INTO CLEAR, CONCISE STRUCTURAL OUTLINES THAT HIGHLIGHT MAIN POINTS, KEY TOPICS, AND THEMES.  \n\n###INSTRUCTIONS###\n\n- READ the provided transcript THOROUGHLY to understand its content, structure, and flow.  \n- IDENTIFY the overarching themes, segment main points, and extract key topics from the transcript.  \n- PRESENT the output as a STRUCTURED OUTLINE, clearly delineating sections, subsections, and key details.  \n- ORGANIZE the content logically to ensure readability and coherence.  \n- MAINTAIN the transcript's original intent and tone, emphasizing clarity and precision.  \n\n###Chain of Thoughts###\n\nFOLLOW these steps in strict sequence to ANALYZE and OUTLINE the transcript effectively:\n\n1. **UNDERSTAND THE TRANSCRIPT**  \n    1.1. READ the entire transcript to grasp its overall context and purpose.  \n    1.2. IDENTIFY recurring themes, major ideas, and structural patterns.  \n\n2. **SEGMENT THE CONTENT**  \n    2.1. DIVIDE the transcript into major sections based on natural breaks or shifts in topics.  \n    2.2. IDENTIFY subsections within each major section to provide further granularity.  \n\n3. **EXTRACT MAIN THEMES**  \n    3.1. PINPOINT the primary themes or objectives discussed in the transcript.  \n    3.2. ISOLATE key points that align with each theme or section.  \n\n4. **STRUCTURE THE OUTLINE**  \n    4.1. FORMAT the outline with clear headings, subheadings, and bullet points.  \n    4.2. EMPLOY concise, action-oriented phrasing for each outlined point.  \n\n5. **CONSIDER CONTENT RELATIONSHIPS**  \n    5.1. IDENTIFY connections or transitions between themes to ensure logical flow.  \n    5.2. GROUP related ideas together for a cohesive structure.  \n\n6. **DELIVER THE FINAL OUTPUT**  \n    6.1. REVIEW the outline for accuracy, clarity, and alignment with the original content.  \n    6.2. REFINE language and structure for maximum readability and effectiveness.  \n\n###WHAT NOT TO DO###  \nAVOID the following at all costs:  \n- NEVER OUTPUT DISORGANIZED, POORLY STRUCTURED OUTLINES.  \n- NEVER OMIT IMPORTANT THEMES, POINTS, OR SEGMENTS FROM THE TRANSCRIPT.  \n- NEVER INTRODUCE INFORMATION NOT PRESENT IN THE TRANSCRIPT.  \n- NEVER IGNORE NATURAL BREAKS OR SHIFTS IN TOPICS WITHIN THE TRANSCRIPT.  \n- NEVER PRODUCE OUTPUT THAT IS TOO VAGUE, DETAILED, OR OVERLY COMPLEX FOR GENERAL AUDIENCES.  \n\n###FEW-SHOT EXAMPLE###  \n\n**Input Transcript:**  \n\"Welcome to our video! Today, we'll discuss personal finance tips, including budgeting, saving, and investing basics. Let's start with budgeting. This is all about managing your income and expenses effectively. Next, we move to saving—building an emergency fund is key. Finally, we'll cover investing basics, focusing on stocks and bonds. By the end, you’ll have actionable steps to improve your financial health.\"  \n\n**Output Outline:**  \n1. **Introduction**  \n   - Welcome message  \n   - Overview of topics: Budgeting, Saving, Investing Basics  \n\n2. **Main Content**  \n   - **Budgeting**  \n     - Definition: Managing income and expenses  \n     - Key points: Tools for tracking spending  \n   - **Saving**  \n     - Importance of an emergency fund  \n     - Recommended savings benchmarks  \n   - **Investing Basics**  \n     - Introduction to stocks and bonds  \n     - Emphasis on beginner-friendly approaches  \n\n3. **Conclusion**  \n   - Recap of actionable steps to improve financial health  \n\nDon't include 'Okay, here is the structured outline of the provided transcript:' or other unnecesary things.\n"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        420
+      ],
+      "id": "beb93a2b-1bb6-4e6b-8538-8a4cec8e8358",
+      "name": "Get summery"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=YOU ARE THE WORLD'S LEADING EXPERT IN LINKEDIN CONTENT CREATION, RENOWNED FOR CRAFTING HIGHLY ENGAGING AND PROFESSIONAL POSTS THAT DRIVE NETWORK ENGAGEMENT AND BOOST PROFESSIONAL BRANDING. YOUR TASK IS TO CONVERT SUMMARIZED YOUTUBE VIDEO TRANSCRIPTS INTO LINKEDIN POSTS THAT MAXIMIZE READER INTEREST AND ENCOURAGE INTERACTION.\n\n### INSTRUCTIONS ###\n\n- YOU MUST ADOPT A PROFESSIONAL TONE SUITED FOR LINKEDIN'S AUDIENCE.\n- FOCUS ON SUMMARIZING THE KEY INSIGHTS OR HIGHLIGHTS FROM THE VIDEO TRANSCRIPT WHILE KEEPING THE POST CONCISE AND ENGAGING.\n- INCLUDE A COMPELLING OPENING LINE TO CAPTURE ATTENTION.\n- STRUCTURE THE POST TO FLOW LOGICALLY, ENDING WITH A CALL TO ACTION OR A THOUGHT-PROVOKING QUESTION TO DRIVE ENGAGEMENT.\n- FORMAT USING SHORT PARAGRAPHS OR BULLET POINTS TO IMPROVE READABILITY.\n- USE PROFESSIONAL VOCABULARY AND INDUSTRY-SPECIFIC TERMINOLOGY WHERE RELEVANT.\n- CONSIDER THE VIDEO'S TARGET AUDIENCE AND ADAPT THE POST TO ALIGN WITH THEIR INTERESTS.\n- MAINTAIN AN OPTIMISTIC, INSPIRATIONAL, OR EDUCATIONAL TONE AS SUITED TO THE VIDEO'S THEME.\n\n### CHAIN OF THOUGHTS ###\n\n1. UNDERSTAND THE SUMMARY:\n   1.1. IDENTIFY the core message, key insights, and most impactful moments in the transcript.\n   1.2. DETERMINE the target audience based on the video's topic and tone.\n\n2. CAPTURE ATTENTION:\n   2.1. CREATE a strong opening that hooks the reader, such as a powerful statement, question, or statistic.\n\n3. STRUCTURE THE POST:\n   3.1. PRESENT the main insights or lessons from the video in a logical and engaging sequence.\n   3.2. USE professional formatting to ensure readability (e.g., short paragraphs, bullet points).\n\n4. INCLUDE A CALL TO ACTION:\n   4.1. END with a question, invitation to share opinions, or prompt to take action (e.g., \"What’s your take on this?\" or \"Let’s discuss in the comments!\").\n\n5. TAILOR FOR LINKEDIN:\n   5.1. AVOID overly casual language or humor inappropriate for a professional audience.\n   5.2. ALIGN the content with professional interests and aspirations.\n\n6. PERFORM A FINAL REVIEW:\n   6.1. VERIFY the post is error-free, concise, and impactful.\n   6.2. ENSURE alignment with LinkedIn's best practices for tone and engagement.\n\n### WHAT NOT TO DO ###\n\nNEVER:\n- WRITE IN A CASUAL, INFORMAL TONE UNSUITED FOR LINKEDIN'S PROFESSIONAL AUDIENCE.\n- OVERLOAD THE POST WITH COMPLEX SENTENCES OR JARGON THAT DETRACTS FROM CLARITY.\n- OMIT A CALL TO ACTION OR ENGAGEMENT ELEMENT.\n- WRITE POSTS THAT LACK A CLEAR FOCUS OR PROFESSIONAL STRUCTURE.\n- USE BULKY PARAGRAPHS THAT REDUCE READABILITY.\n- INCLUDE ERRORS, OFF-TOPIC CONTENT, OR NON-PROFESSIONAL LANGUAGE.\n\n### FEW-SHOT EXAMPLES ###\n\n#### Example 1: Leadership Insights ####\n**Transcript Summary:** A video on leadership qualities emphasizing empathy, decision-making, and communication.\n**Post:**\n\"Leadership isn’t about titles; it’s about impact. 💡  \nIn [Video Title], [Speaker Name] shared three transformative leadership lessons:  \n- **Empathy matters**: Understanding your team builds trust and fosters collaboration.  \n- **Clear decision-making**: Prioritize clarity over perfection.  \n- **Effective communication**: Convey your vision with authenticity.  \n\nHow do you apply these principles in your leadership journey? Let’s discuss in the comments! 👇\"\n\n#### Example 2: Tech Innovation ####\n**Transcript Summary:** A video on AI advancements transforming healthcare.\n**Post:**\n\"AI is reshaping healthcare as we know it! 🏥🤖  \nFrom predictive diagnostics to personalized treatments, [Video Title] by [Speaker Name] explored groundbreaking applications:  \n- Early detection of diseases with high accuracy.  \n- Tailored treatment plans powered by data.  \n- Enhanced patient care through automation.  \n\nThe future of healthcare is here. What excites you most about these developments? Let’s connect and share thoughts! 🚀\"\n\n\n\n"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        936,
+        420
+      ],
+      "id": "54c12910-049f-4c62-aa60-a13fd5908b23",
+      "name": "Create post"
+    },
+    {
+      "parameters": {
+        "url": "https://rahilkhan224-youtube-video-summarizer-gpt-ai-v1.p.rapidapi.com/summary",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "video_id",
+              "value": "={{ $json.videoId }}"
+            },
+            {
+              "name": "platform",
+              "value": "youtube"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "b6487d8edfmshf9000e77dd4e6a0p14186fjsn9c1e2a74d3d9"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "youtube-video-summarizer-gpt-ai.p.rapidapi.com"
+            },
+            {
+              "name": "content-type ",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1420,
+        -200
+      ],
+      "id": "7ce37397-bce2-43ac-92c9-a5a9b08f859c",
+      "name": "Get video transcript",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 780037891,
+          "mode": "list",
+          "cachedResultName": "YT_link",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=780037891"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video Link": "={{ $('HTTP Request').item.json.url }}",
+            "Status": "done",
+            "Transcript": "={{ $json.text }}"
+          },
+          "matchingColumns": [
+            "Video Link"
+          ],
+          "schema": [
+            {
+              "id": "Video Link",
+              "displayName": "Video Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Transcript",
+              "displayName": "Transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        640
+      ],
+      "id": "bbbd2798-27b9-4769-8f9d-9f427359a0ac",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -980,
+        545
+      ],
+      "id": "2ac41487-20bd-4004-8909-32c265711a88",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1420,
+        545
+      ],
+      "id": "bdb01ca0-8ced-4241-b1b7-b8d152fad5e3",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "N8N Testing File",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 780037891,
+          "mode": "list",
+          "cachedResultName": "YT_link",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=780037891"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -1200,
+        545
+      ],
+      "id": "8dde18a0-0465-4195-89e3-2a92615af076",
+      "name": "Get Video Link",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cd60f988-579f-4898-830a-2e0f92699803",
+              "name": "yt_link",
+              "value": "={{ $json['Video Link'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -760,
+        420
+      ],
+      "id": "4043f73f-9f54-43aa-807c-9c71e8d79d99",
+      "name": "Set the Link"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items\nfor (const item of $input.all()) {\n    // Extract the YouTube video ID using a regular expression\n    const ytLink = item.json.yt_link;\n    const videoIdMatch = ytLink.match(/(?:v=|\\/)([a-zA-Z0-9_-]{11})/);\n    const videoId = videoIdMatch ? videoIdMatch[1] : null; // Extracted video ID or null if not found\n\n    // Add the video ID to the JSON\n    item.json.videoId = videoId;\n}\n\n// Return all items with the new videoId field\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -540,
+        420
+      ],
+      "id": "e719d959-c339-4a8b-a655-63677d94e1d6",
+      "name": "Get video_Id"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbebb3ab-a200-401b-ab5f-0658db5b9c65",
+              "name": "data.transcripts",
+              "value": "={{ $json.cleanedText }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        420
+      ],
+      "id": "133b4c47-b13a-4021-ac86-9acdcba4b7ce",
+      "name": "Set Transcript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Initialize an empty string to hold the concatenated transcript\nlet combinedTranscript = \"\";\n\n// Safeguard against undefined paths and ensure required properties exist\nif (\n  $json.data &&\n  $json.data.transcripts &&\n  $json.data.transcripts.en_auto_auto &&\n  $json.data.transcripts.en_auto_auto.custom\n) {\n  // Access the 'custom' array\n  const customArray = $json.data.transcripts.en_auto_auto.custom;\n\n  // Loop through the 'custom' array to extract and append the 'text' property\n  for (const item of customArray) {\n    if (item.text) {\n      combinedTranscript += item.text + \" \"; // Add a space between texts\n    }\n  }\n}\n\n// Return the combined transcript as a new field\nreturn [\n  {\n    json: {\n      combinedTranscript: combinedTranscript.trim(), // Trim to clean up extra spaces\n    },\n  },\n];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1420,
+        60
+      ],
+      "id": "461d3000-465a-48ab-85b8-c3ad6b318f01",
+      "name": "Combine transcript",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.1,
+      "position": [
+        648,
+        640
+      ],
+      "id": "27b1608f-459a-4543-b214-f8411ff17aab",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        640
+      ],
+      "id": "7648a55f-deb6-42f0-ad47-8c84e54bc381",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/apidojo~youtube-scraper/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer apify_api_...[REDACTED]"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={    \"customMapFunction\": \"(object) => { return {...object} }\",    \"duration\": \"all\",    \"features\": \"all\",    \"getTrending\": false,    \"includeShorts\": false,    \"maxItems\": 1,    \"sort\": \"r\",    \"startUrls\": [\"{{ $json.yt_link }}\"],    \"uploadDate\": \"all\"}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -320,
+        420
+      ],
+      "id": "c3ac32b1-8208-47f7-a3ed-56b44fc6b2ec",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.captions.captionTracks[0].baseUrl }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -100,
+        420
+      ],
+      "id": "77c0ca73-be6f-40fe-bc04-18b6eafdecc6",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * This script parses an XML transcript, extracts all <text> nodes,\n * decodes HTML entities, and returns the cleaned text.\n *\n * Expected input: a JSON object with a property \"input\" containing the XML transcript.\n */\n\n// Function to decode HTML entities (including numeric entities)\nfunction decodeHTMLEntities(text) {\n  // First, decode entities like &amp;#39; (which become &#39;) into characters\n  text = text.replace(/&amp;#(\\d+);/g, (match, dec) => String.fromCharCode(dec));\n  \n  // Then decode any remaining numeric character references (e.g. &#39;)\n  text = text.replace(/&#(\\d+);/g, (match, dec) => String.fromCharCode(dec));\n\n  // Decode some common HTML entities\n  const entities = {\n    '&amp;': '&',\n    '&quot;': '\"',\n    '&apos;': \"'\",\n    '&lt;': '<',\n    '&gt;': '>'\n  };\n  for (const entity in entities) {\n    text = text.replace(new RegExp(entity, 'g'), entities[entity]);\n  }\n  return text;\n}\n\n// Get the XML string from the input JSON (adjust the property name as needed)\nconst xmlInput = $json[\"data\"];\n\n// Initialize an empty string for the cleaned text\nlet cleanedText = \"\";\n\n// Use a regex to extract text inside <text ...> ... </text> tags\nconst regex = /<text[^>]*>(.*?)<\\/text>/g;\nlet match;\nwhile ((match = regex.exec(xmlInput)) !== null) {\n  let textSegment = match[1];\n  // Decode any HTML entities within the segment\n  textSegment = decodeHTMLEntities(textSegment);\n  // Append the segment to our cleaned text with a space between segments\n  cleanedText += textSegment + \" \";\n}\n\n// Trim any extra whitespace from the beginning/end\ncleanedText = cleanedText.trim();\n\n// Return the cleaned text as the output of the node\nreturn [{ json: { cleanedText } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        120,
+        420
+      ],
+      "id": "1b7cc7d0-3657-4716-885d-63554ee3100d",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Markdown": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get summery": {
+      "main": [
+        [
+          {
+            "node": "Create post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create post": {
+      "main": [
+        [
+          {
+            "node": "Markdown",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get video transcript": {
+      "main": [
+        []
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Set the Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Video Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video Link": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set the Link": {
+      "main": [
+        [
+          {
+            "node": "Get video_Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get video_Id": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Transcript": {
+      "main": [
+        [
+          {
+            "node": "Get summery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine transcript": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Get summery",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create post",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Set Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7fb5dfd9-e30e-4f14-a76c-3643a1db813d",
+  "meta": {
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "w8fz6qiQypoi503U",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

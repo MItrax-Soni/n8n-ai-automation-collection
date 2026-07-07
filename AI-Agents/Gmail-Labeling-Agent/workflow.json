@@ -1,0 +1,277 @@
+{
+  "name": "Code Z Gmail Labeling AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "id": "589c4a78-3532-400f-8aa1-2f13677d2bdd",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        320
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "id": "1408ec5f-61a7-42b0-aa9c-e076891f6ed3",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        220,
+        560
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "bnfK3QmVKbiIVlKK",
+          "name": "OpenAi account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_2123568388653793236"
+        ]
+      },
+      "id": "942dcec2-ba1c-49a8-966b-291f8e8d89f6",
+      "name": "Sponsorship",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        540,
+        100
+      ],
+      "webhookId": "0b6b4b48-b620-4984-814e-a888ce0efffc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_7530927276875290520"
+        ]
+      },
+      "id": "562a47ab-6739-4418-acdc-2b5462e3fd1d",
+      "name": "Collaboration",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        540,
+        260
+      ],
+      "webhookId": "d101bf1e-b011-4b0a-9dd1-1e579bf25a2d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_3379372183145543619"
+        ]
+      },
+      "id": "a7ce6e0a-798e-40d6-9855-91ec7271f3be",
+      "name": "Business Inquiries",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        540,
+        420
+      ],
+      "webhookId": "e3820f8a-164c-4274-92f2-195011bac4b4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_4908782119445360950"
+        ]
+      },
+      "id": "662cc9aa-7c8f-4911-916c-aa40626fd0ac",
+      "name": "Others",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        540,
+        580
+      ],
+      "webhookId": "732e83ae-f91b-4dbe-814c-3f2d0512db29",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## I'm your personal email AI Labeling Agent :)\n\n### I will organize your inbox by labeling all incoming emails into predefined labels to save you time. ",
+        "height": 223.59369296517087,
+        "width": 407.40000000000003,
+        "color": 5
+      },
+      "id": "b5614721-7235-42df-895b-1f620b082e7b",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Sponsorship",
+              "description": "Emails that offer or inquire about sponsorship deals for the YouTube channel, including potential sponsors wanting to advertise or collaborate on content."
+            },
+            {
+              "category": "Collaboration",
+              "description": "Emails from AI companies or related businesses that are interested in collaborating on projects, tutorials, or content creation for the channel."
+            },
+            {
+              "category": "Business Inquiries",
+              "description": "Emails that pertain to general business-related topics not specifically related to sponsorship or collaboration, such as inquiries about the channel, requests for information, or other miscellaneous business communications."
+            },
+            {
+              "category": "Others",
+              "description": "All others emails that do not match the description of previous labels. "
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "Please classify the text provided by the user into one of the following categories: {categories}, and use the provided formatting instructions below. Don't explain, and only output the json."
+        }
+      },
+      "id": "b790c5d1-f6ca-4470-8df1-0f3c6456b51d",
+      "name": "Labeling AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1,
+      "position": [
+        100,
+        320
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Labeling AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Labeling AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Labeling AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Sponsorship",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collaboration",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Business Inquiries",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Others",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5d0fce64-ccc2-45a4-a220-2b8b236c8bcf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "84xOoc8PAl77kWRl",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

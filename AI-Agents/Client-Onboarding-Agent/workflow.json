@@ -1,0 +1,455 @@
+{
+  "name": "Code Z Automate Client Onboarding with Multiple Agents 🤖",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "llama3-70b-8192",
+        "options": {}
+      },
+      "id": "16dd9c2b-dde9-43ea-b496-5d1259af39f0",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        0
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "WVMTbENtZXb073Qj",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "tos",
+        "formTitle": "Client Onboarding Form",
+        "formDescription": "Please fill out the required fields to get started with the onboarding process.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "placeholder": "e.g., John Doe",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Your Email",
+              "fieldType": "email",
+              "placeholder": "e.g., john.doe@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Name",
+              "placeholder": "e.g., Doe Enterprises",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Industry",
+              "placeholder": "e.g., Technology, Finance, Marketing",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Services Required",
+              "fieldType": "textarea",
+              "placeholder": "e.g., Website Development, Marketing Strategy",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Start Date",
+              "fieldType": "date"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "60b877f2-6c79-413b-9609-75eac08c80c0",
+      "name": "Client Onboarding Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        -380,
+        180
+      ],
+      "webhookId": "78254c76-a01b-4a2c-857a-0df90d287a95"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4e344349-584b-4194-8f17-aeaf9437715d",
+              "name": "Name",
+              "value": "={{ $json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "675de97d-f364-4abf-a382-d1407cd0db94",
+              "name": "Email",
+              "value": "={{ $json['Your Email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a30fa396-3471-482d-a62f-92e319dc83e6",
+              "name": "Company Name",
+              "value": "={{ $json['Company Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8c8168de-45e0-43fb-be50-f9ea476e45f5",
+              "name": "Industry",
+              "value": "={{ $json.Industry }}",
+              "type": "string"
+            },
+            {
+              "id": "580a83cf-e0ac-4bcd-b78a-171ed9ed7da2",
+              "name": "Services Required",
+              "value": "={{ $json['Services Required'] }}",
+              "type": "string"
+            },
+            {
+              "id": "aa929b98-edbe-43f1-8383-0165e68889f9",
+              "name": "Start Date",
+              "value": "={{ $json['Start Date'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6109984e-9bab-4aa8-afaf-647eec6964bd",
+      "name": "Clean Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -140,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "agent": "conversationalAgent",
+        "promptType": "define",
+        "text": "=Write a personalized welcome email to {{ $json.Email }} from AI Workshop.\n\nThey are in the {{ $json[\"Industry\"] }} industry and need services for{{ $json['Services Required'] }} . The services will start on {{ $json['Start Date'] }}. The tone should be professional yet friendly. Include a mention that we are excited to work with them. \n\nAlso, let them know that they will be receiving a separate email with the terms of services agreement that they need to sign or simply respond to the email.\n\n",
+        "options": {}
+      },
+      "id": "6cfbf2c1-409b-48e9-9d27-32cd7a1bfec3",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        160,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Parse the JSON 'ouput' and output the following parameters separately:\n\nSubject\nBody",
+              "role": "system"
+            },
+            {
+              "content": "={{ $json.output }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "f8f49410-2c05-4377-a6b7-0b96f4baa10b",
+      "name": "Welcome Client",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        80
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.message.content.Subject }}",
+        "message": "={{ $json.message.content.Body }}",
+        "options": {}
+      },
+      "id": "a52a41a7-27c6-4709-85a3-1e0ed870e0a0",
+      "name": "Welcome Client Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        860,
+        40
+      ],
+      "webhookId": "b04d2ce2-a593-457d-884f-dd324e27ec77",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "88787001-a2b2-4250-a4af-87291fab3e69",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        140,
+        420
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "agent": "conversationalAgent",
+        "promptType": "define",
+        "text": "=Please generate a Terms of Service and Contract document for {{ $json.Name }} from AI Workshop. The client operates in the {{ $json[\"Industry\"] }} industry and requires services such as {{ $json['Services Required'] }} starting from {{ $json['Start Date'] }}. The contract should include:\n\n1. An introduction outlining the purpose of the contract.\n2. The scope of services.\n3. Payment terms.\n4. Obligations of both parties.\n5. Terms and conditions, including liability clauses.\n6. A section for client signature.\n",
+        "options": {}
+      },
+      "id": "e680861f-bb31-45d7-8e4d-c8516e359d5e",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        160,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Parse the JSON 'output' and return the following:\n\nParse the JSON 'output' and return the following parameters:\n\n- Title: Extract only the \"title\" field.\n- Body: Combine all other fields into a single text block and format it like an official contract (e.g., NDA or Terms of Service).\n  ",
+              "role": "system"
+            },
+            {
+              "content": "={{ $json.output }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "de59d2ae-8b2d-4073-962e-dcf7d336753b",
+      "name": "TOS Contract",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.message.content.Title }}",
+        "message": "={{ $json.message.content.Body }}",
+        "options": {}
+      },
+      "id": "cc2b3bb7-0787-497a-b3b4-fab3c7dd433e",
+      "name": "TOS Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        860,
+        280
+      ],
+      "webhookId": "6ecc1c44-e7e5-4ab0-96ce-98e9092a75e9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C08UFQDFXCH",
+          "mode": "list",
+          "cachedResultName": "email_draft"
+        },
+        "text": "={{ $('TOS Contract').item.json.message.content.Body }}",
+        "otherOptions": {}
+      },
+      "id": "a12679c0-35ef-41b9-af94-4148b00875f1",
+      "name": "Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        160
+      ],
+      "webhookId": "c039d600-6838-41e5-9377-8a459018f2e7",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "Hz33oiSq8znnsHQz",
+          "name": "Slack account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client Onboarding Form": {
+      "main": [
+        [
+          {
+            "node": "Clean Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Welcome Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Welcome Client": {
+      "main": [
+        [
+          {
+            "node": "Welcome Client Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "TOS Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TOS Contract": {
+      "main": [
+        [
+          {
+            "node": "TOS Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TOS Email": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "05e5620e-cd40-48fe-b591-57741a14e376",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "0OmiDG6k9t1FAEep",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

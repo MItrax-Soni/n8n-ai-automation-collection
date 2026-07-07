@@ -1,0 +1,361 @@
+{
+  "name": "LInkedin-Aimfox-Campaign",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "demo",
+        "formDescription": "demo",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Campaign?",
+              "placeholder": "Kajabi, Klaviyo, Others"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -460,
+        160
+      ],
+      "id": "a3457041-b142-439f-9d19-8d749a40d67b",
+      "name": "On form submission",
+      "webhookId": "4cdabb58-60a4-4445-b1db-6205c7c7ff0b"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('On form submission').item.json['Campaign?'] }}",
+                    "rightValue": "Kajabi",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a73070d1-c498-477b-9858-4888f235d672"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f78ad2ca-8056-4bf1-b401-a19aefc19217",
+                    "leftValue": "={{ $('On form submission').item.json['Campaign?'] }}",
+                    "rightValue": "Klaviyo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "36ad2b85-ef29-4bc5-8a04-ef2050460da3",
+                    "leftValue": "={{ $('On form submission').item.json['Campaign?'] }}",
+                    "rightValue": "Others",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -20,
+        160
+      ],
+      "id": "a95ff1fa-991e-4a69-ae5c-91847538cb88",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.aimfox.com/api/v2/campaigns/6783bac4-8224-4a4a-a193-b3ce555aad71/audience/multiple",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer cb67e0c3-5f0d-438c-a0bd-cafac168abc7"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        360
+      ],
+      "id": "dfee069f-32d5-4207-b210-af2fc09cbbbe",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8",
+          "mode": "list",
+          "cachedResultName": "Linkedin Lead Generation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1530539187,
+          "mode": "list",
+          "cachedResultName": "Candi-S",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DRcqaotX53vTgeeXBNHNDxysC0hAcwYBvbnPyt9Q2O8/edit#gid=1530539187"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -240,
+        160
+      ],
+      "id": "3d6ea108-441f-45f8-80f2-8391baa2758e",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NHNOhxtCH2NoyVUP",
+          "name": "Mitrax - gsheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const profiles = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n  const profileUrl = data[\"LinkedinURL\"];\n\n  if (!profileUrl) continue;\n\n  // Copy all fields except LinkedinURL into custom_variables\n  const customVars = {};\n  for (const [key, value] of Object.entries(data)) {\n    if (key !== \"LinkedinURL\") {\n      customVars[key] = value;\n    }\n  }\n\n  profiles.push({\n    profile_url: profileUrl.trim(),\n    custom_variables: customVars\n  });\n}\n\nreturn [\n  {\n    json: {\n      type: \"profile_url\",\n      profiles\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        -40
+      ],
+      "id": "6bd78836-f37e-4c6d-81cd-2ca076d1c778",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const profiles = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n  const profileUrl = data[\"LinkedinURL\"];\n\n  if (!profileUrl) continue;\n\n  // Copy all fields except LinkedinURL into custom_variables\n  const customVars = {};\n  for (const [key, value] of Object.entries(data)) {\n    if (key !== \"LinkedinURL\") {\n      customVars[key] = value;\n    }\n  }\n\n  profiles.push({\n    profile_url: profileUrl.trim(),\n    custom_variables: customVars\n  });\n}\n\nreturn [\n  {\n    json: {\n      type: \"profile_url\",\n      profiles\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        360
+      ],
+      "id": "6a2ccf01-7f27-42c9-927c-698f27bdf2c6",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const profiles = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n  const profileUrl = data[\"LinkedinURL\"];\n\n  if (!profileUrl) continue;\n\n  // Copy all fields except LinkedinURL into custom_variables\n  const customVars = {};\n  for (const [key, value] of Object.entries(data)) {\n    if (key !== \"LinkedinURL\") {\n      customVars[key] = value;\n    }\n  }\n\n  profiles.push({\n    profile_url: profileUrl.trim(),\n    custom_variables: customVars\n  });\n}\n\nreturn [\n  {\n    json: {\n      type: \"profile_url\",\n      profiles\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        160
+      ],
+      "id": "d4d7c38f-d21e-4ae4-bf41-e6fb04343cb6",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.aimfox.com/api/v2/campaigns/47a9cf08-8933-4bcd-8f10-764acf8280df/audience/multiple",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer cb67e0c3-5f0d-438c-a0bd-cafac168abc7"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        -40
+      ],
+      "id": "132a1f7e-d276-46d5-9004-c90ec5fe82f8",
+      "name": "Kajabi"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.aimfox.com/api/v2/campaigns/c327f5c8-d13b-4120-9fb6-3a8c9707a322/audience/multiple",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer cb67e0c3-5f0d-438c-a0bd-cafac168abc7"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "[Object: {\"type\": \"profile_url\", \"profiles\": [{\"profile_url\": \"https://www.linkedin.com/in/maitreyeedesai28\", \"custom_variables\": {\"row_number\": 2, \"Full name\": \"Maitreyee Desai\", \"Headline\": \"Data Analyst (Clinical Data Management) at Cognizant | Masters in Biotechnology at Mumbai University\", \"About\": \"I always loved biology as a kid, so an obvious option for me was to take up medicine or biotechnology in my higher studies and thereafter make a career in it. I always had the passion to learn new things and study them deeply. Biotech included both research and development of things which I took interest in as a kid. So I took the dive in biotech's vast oceans of knowledge and opportunities.\\nI took up biology as the subject in my junior college aspiring to take up biotech for my graduation, whereas most others were doing so to take up medicine after 12th. \\nFrom following my passion as kid into college to finally taking up BSc in Biotech I started to realise that I have made a smart move. The biotech industry is always growing and there are many research and development opportunities present at any given time.\\nCurrently I am in my second year of MSc Biotech, have many other certifications other than my degree because I really want to succeed in this industry.\\nFinally after my masters I am ready to enter into a industry which I always dreamt to become a part of. \", \"PHOTO\": \"https://media.licdn.com/dms/image/v2/C4D03AQH4WdPL10RqvA/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1588787533618?e=1756944000&v=beta&t=LUZK1FxXiKgzSYR3GdhLTKo_qyoxtnbhzm4Nzxad2ag\", \"connection\": 11864, \"followers\": 12329, \"current position\": \"Cognizant\", \"experience\": \"1. Data Analyst at Cognizant (Full-time)\\n   Jan 2025 – Present (6 mos)\\n2. Junior Data Analyst at Cognizant \\n   Mumbai, Maharashtra, India\\n   Jun 2022 – Jan 2025 (2 yrs 8 mos)\\n3. Trainee- Junior Data Analyst at Cognizant (Full-time)\\n   Mumbai, Maharashtra, India\\n   Jun 2021 – May 2022 (1 yr)\", \"education\": \"1. Master of Science - MS in Biotechnology at The KET's V. G. Vaze College of Arts, Science & Commerce (Autonomous)\\n   2019 - 2020\\n\\n2. Bachelor of Science - BS in Biotechnology at The KET's V. G. Vaze College of Arts, Science & Commerce (Autonomous)\\n   2015 - 2018\", \"certification\": \"NULL\", \"location\": \"City: Mumbai\\nState: Maharashtra\\nCountry: India\"}},{\"profile_url\": \"https://www.linkedin.com/in/karthik-kathpal\", \"custom_variables\": {\"row_number\": 3, \"Full name\": \"Karthik Kathpal\", \"Headline\": \"Data Analyst @ Hive.ai | CSE @ JEMTEC 24 | Data Enthusiast\", \"About\": \"I have a strong background in computer science, with a B.Tech degree from Guru Gobind Singh Indraprastha University, expected in 2024. I have also acquired multiple certificates in C++, React.js, Machine Learning, and Google Data Analytics, which enable me to apply data-driven solutions and insights to the financial challenges and opportunities of the company. I am passionate about leveraging technology and data to create value and impact in the social media industry. I am always eager to learn new skills and collaborate with diverse teams to achieve our shared goals.\\nAs a treasurer at Hashtag JEMTEC, I manage the financial operations and risk management . I have been working in this role for more than a year.\", \"PHOTO\": \"https://media.licdn.com/dms/image/v2/D5603AQHbxR7Efvs5UA/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1718222898066?e=1756944000&v=beta&t=8C-TPcoupotWqsiJ8H-T6MtwPMxmSqgLPQ3y7o6SoXk\", \"connection\": 6420, \"followers\": 6409, \"current position\": \"Hive\", \"experience\": \"1. Data Analyst at Hive (Full-time)\\n   Gurugram, Haryana, India\\n   Jan 2024 – Present (1 yr 6 mos)\\n2. Data Analyst Intern at The Phlox (Part-time)\\n   \\n   Feb 2023 – Jan 2024 (1 yr)\\n3. Treasurer at Hashtag JEMTEC (Full-time)\\n   \\n   Apr 2022 – Dec 2023 (1 yr 9 mos)\", \"education\": \"1. Bachelor of Technology - BTech in Computer Science at Guru Gobind Singh Indraprastha University\\n   2020 - 2024\\n   Grade: 9.02\\n\\n2. High School Diploma in N/A at Himalaya Public Senior Secondary School\\n   2020\\n   Grade: 83%\", \"certification\": \"1. January Leetcode Batch\\n   Issued by Leetcode Challenge (Issued Jan 2024)\\n\\n2. 100 Days Badge 2023\\n   Issued by Leetcode Challenge (Issued Dec 2023)\", \"location\": \"City: Delhi\\nState: Delhi\\nCountry: India\"}},{\"profile_url\": \"https://www.linkedin.com/in/piyush-anand-senior-data-analyst\", \"custom_variables\": {\"row_number\": 4, \"Full name\": \"Piyush Anand\", \"Headline\": \"Ex-Make My Trip\\nData Analyst | Reports Automation | Python | SQL | Tableau | Machine Learning | Insights Building \", \"About\": \"Although i have more than 3 years of experience but With over more than 2 year of experience in Data. Crunching the data and getting insights from it passionate me the most.\\nTools I use Mostly:- SQL, EXCEL, Python (Report Automation), QlikSense (For Dashboarding).\\nTools i use sometimes for additional information :- Omniture,Power BI,Azure,Data Bricks.\", \"PHOTO\": \"https://media.licdn.com/dms/image/v2/D4D03AQFbfNzE6RX_ig/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1725516870972?e=1756944000&v=beta&t=NDnpFJ5-Iu7_KRsHokCjv__J39cbf-_MA4OLVKUxUTA\", \"connection\": 12481, \"followers\": 12578, \"current position\": \"Zeno Health\", \"experience\": \"1. Data Analyst at Zeno Health (Full-time)\\n   Mumbai, Maharashtra, India\\n   Nov 2023 – Present (1 yr 8 mos)\\n2. Analytics Executive  at MakeMyTrip (Full-time)\\n   Gurugram, Haryana, India\\n   May 2022 – Nov 2023 (1 yr 7 mos)\\n3. Business Analyst & Online Sales at Say Rooms (Full-time)\\n   Shiliguri, West Bengal, India\\n   Feb 2021 – Feb 2022 (1 yr 1 mo)\\n   Description: Key Responsibility Areas\\n\\n1. Identify problems within the business, including through using data modelling techniques.\\n2. Identifing Sales Trends and achievements taken periodically.\\n3. Communicate with senior people in organisations to find out what they hope to achieve.\\n4. formulate ways for businesses to improve, based on previous research.\\n5. Handling online sales.\\n6. Engagement with OTA's towards Onboarding of properties, Service related queries and properties listing position (Updating dynamic rates, Inventory available and Promotions in OTA.)\\n7. Handling Escalation and providing resolution for ensuring guest delight.\\n8. Preparing and maintaining Sales Log from Online & Offline Channels.\\n\\n4. Tour Operator at Cosmo club holidays (Full-time)\\n   Kolkata, West Bengal, India\\n   Feb 2020 – Jan 2021 (1 yr)\\n   Description: Key Responsibility Areas\\n\\n1. Creating Packages as per Client need and demand.\\n2. Handling the Tour Operation Smoothly.\\n3. Handling Escalations of Guests.\\n4. Communicating with Hotels, Tour guides, Cab Providers. for Smooth tour of the guests.\\n5. Have Handled Tour Packages of Thailand, Maldives, Singapore, Dubai for our Clients including their Complete Process of  Visa, Flights and all requirements.\\n\\n5. Sales And Marketing Representative at Letsplayy (Internship)\\n   Rishikesh, Uttaranchal, India\\n   Jan 2020 – Feb 2020 (2 mos)\\n   Description: As It was my first job, I came to learn a lot while working as an Sales Assistant. My Task was to Visit Hostels, Deal with Tourists and sell/rent our products.\", \"education\": \"1. Certificate in Data Science  in Data Science  at Board Infinity\\n   Sep 2021 - Apr 2022\\n   Activities: Hands-on experience in Advance Excel, MySQL, Tableau, Python and Machine Learning\\n\\n2. BTTM in Tourism and Travel Services Management at NSHM College of Management and Technology\\n   2017 - 2020\\n   Grade: 7.5\\n\\n3. intermediate  in Engineering Science at Sree Ayyappa Public School\\n   2014 - 2016\\n   Grade: 77\", \"certification\": \"1. Python For Data Science\\n   Issued by Board Infinity (Issued Nov 2021)\\n\\n2. My SQL Basics\\n   Issued by Great Learning (Issued Oct 2021)\", \"location\": \"City: Gurgaon\\nState: Haryana\\nCountry: India\"}},{\"profile_url\": \"https://www.linkedin.com/in/abhay-singh-b8b705208\", \"custom_variables\": {\"row_number\": 5, \"Full name\": \"Abhay singh\", \"Headline\": \"BeatXP| Niine| Love in Store| MBA Amity Noida\\nData Analyst | Driving Business Intelligence | Data Visualization | SQL , Python , Power BI , Tableau, Advance Excel\", \"About\": \"Currently Working as a dedicated Data Analyst in the rapidly growing E-Commerce sector , I take pride in delivering actionable insights through self-reliant analysis and high-quality work papers. with a passion for harnessing the power of data.\", \"PHOTO\": \"https://media.licdn.com/dms/image/v2/D5603AQGg9ZBUZm7SOw/profile-displayphoto-shrink_800_800/B56ZdUtkVjHoAc-/0/1749472922719?e=1756944000&v=beta&t=yWX3UBmP8WdQOXghl49TnENgHy3JiP7blp3hbcaeRGM\", \"connection\": 3590, \"followers\": 3657, \"current position\": \"beatXP\", \"experience\": \"1. Data Analyst at beatXP (Full-time)\\n   India\\n   Sep 2023 – Present (1 yr 10 mos)\\n2. Management Information System Analyst at Niine India (Full-time)\\n   Gurugram, Haryana, India\\n   Dec 2022 – Sep 2023 (10 mos)\\n3. Management Information System Analyst at Love In Store (Full-time)\\n   Haryana, India\\n   Dec 2021 – Dec 2022 (1 yr 1 mo)\\n4. Data Analyst trainee at Customize Training and Consultancy (C.T.C.) (Internship)\\n   \\n   Nov 2020 – Oct 2021 (1 yr)\", \"education\": \"1. Master of Business Administration - MBA in Data science at Amity University\\n   Jan 2024 - 2025\\n\\n2. Bachelor of Applied Science - BSC in Physics at Veer Kunwar Singh University, Arrah\\n   2017 - 2021\\n   Grade: A\", \"certification\": \"NULL\", \"location\": \"City: Gurgaon\\nState: Haryana\\nCountry: India\"}},{\"profile_url\": \"https://www.linkedin.com/in/viveknarula24\", \"custom_variables\": {\"row_number\": 6, \"Full name\": \"Vivek Narula\", \"Headline\": \"Data Analyst @ Ericsson | SQL, Tableau, Python\", \"About\": \"As a Data Analyst at Ericsson, I work with Excel, SQL, Python ,Tableau,Hive and Pyspark to analyze and visualize data from various sources and provide insights and recommendations to stakeholders. I have successfully completed multiple projects involving data manipulation, validation, and reporting, using my expertise in Excel and Python.\\n\\nI have a Bachelor of Technology degree from Chandigarh Group Of Colleges, where I learned the fundamentals of data analysis, programming, and automation. I also have certifications in SQL from HackerRank, which demonstrate my proficiency and skills in querying and manipulating data. I am passionate about learning new technologies and tools, and I have a quick and adaptive mindset that enables me to solve complex problems and deliver quality results. My goal is to leverage my leadership and soft skills, along with my technical knowledge, to excel in my chosen field.\", \"PHOTO\": \"https://media.licdn.com/dms/image/v2/D4D03AQFjdekN70xKqQ/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1671804374390?e=1756944000&v=beta&t=y8uvFO2UqOdHLg9qBLKN1j963N7zgiU2uv4TWTAigkg\", \"connection\": 1967, \"followers\": 1978, \"current position\": \"Ericsson\", \"experience\": \"1. Data Analyst at Ericsson (Full-time)\\n   Noida, Uttar Pradesh, India\\n   Nov 2022 – Present (2 yrs 8 mos)\\n   Description: Working as a Data analyst on Excel ,SQL and tableau.\\n\\n2. Associate Analyst at Emerson Automation Solutions (Full-time)\\n   Sahibzada Ajit Singh Nagar, Punjab, India\\n   Jun 2019 – Oct 2022 (3 yrs 5 mos)\\n   Description: Worked as a Associate analyst on SQL and Tableau having rich knowledge of Microsoft excel and Python also.\", \"education\": \"1. Bachelor of Technology - BTech in N/A at Chandigarh Group Of Colleges\\n   Jun 2015 - Jul 2019\\n   Grade: 7.4\", \"certification\": \"1. SQL Advanced\\n   Issued by HackerRank (Issued Sep 2023)\\n\\n2. SQL(Basic)\\n   Issued by HackerRank (Issued Aug 2022)\", \"location\": \"City: N/A\\nState: N/A\\nCountry: India\"}},{\"profile_url\": \"https://www.linkedin.com/in/rutuparnananda\", \"custom_variables\": {\"row_number\": 7, \"Full name\": \"Rutuparna Nanda\", \"Headline\": \"Driving Business & Product Decisions through Data & Insights | Power BI | Alteryx | SQL | Cross-Functional Collaboration | Agile | User-Focused\", \"About\": \"A bit about my experience:\\n● Experienced professional with 4 years in business analysis, stakeholder engagement, and data analytics.\\n● Skilled in gathering requirements, analyzing data, and delivering actionable insights.\\n● Hands-on experience with tools like Power BI, SQL, Alteryx, Azure and Salesforce Datorama to drive data-backed decisions.\\n● Worked on large datasets to support decision-making and improve business processes.\\n● Strong understanding of both technical and functional aspects of projects.\\n● Collaborated with cross-functional teams to align business goals with data strategies.\\n● Passionate about product thinking and building user-centric solutions.\\n\\nNow exploring opportunities in Product Management to drive innovation and impact.\\nQuick learner with a problem-solving mindset and attention to detail.\\n\\nLooking to contribute to a team where business, data, and technology meet.\\nOpen to connecting and collaborating on meaningful opportunities.\\n\\nYou can get in touch with me: rutuparnananda98@gmail.com\", \"PHOTO\": \"https://media.licdn.com/dms/image/v2/D4E03AQG3feKprU-A-Q/profile-displayphoto-shrink_800_800/B4EZc3azfHHQAk-/0/1748981464173?e=1756944000&v=beta&t=IP7EHjAc8J_s11XGo3G040orBEyxNpUJqL-F-PDtK8M\", \"connection\": 2143, \"followers\": 2685, \"current position\": \"Tata Consultancy Services\", \"experience\": \"1. Data Analyst at Tata Consultancy Services (Full-time)\\n   \\n   Oct 2024 – Present (9 mos)\\n2. Associate - Data Analytics & Insights Developer  at Annalect India (Full-time)\\n   Bengaluru, Karnataka, India\\n   Aug 2022 – Aug 2024 (2 yrs 1 mo)\\n3. Junior Associate - Reporting and Insights  at Annalect India (Full-time)\\n   Bengaluru, Karnataka, India\\n   Nov 2021 – Aug 2022 (10 mos)\\n4. Graduate Trainee at Annalect India (Trainee)\\n   \\n   Aug 2021 – Nov 2021 (4 mos)\\n5. Business Development Executive at Futurios (Trainee)\\n   Bhubaneswar, Orissa, India\\n   Feb 2021 – May 2021 (4 mos)\", \"education\": \"1. Bachelor of Technology - BTech in Electrical and Electronics Engineering at Siksha 'O'​ Anusandhan University\\n   2016 - 2020\", \"certification\": \"1. The Fundamentals of Digital Marketing\\n   Issued by Google Digital Garage  (Issued Jun 2021)\", \"location\": \"City: Bengaluru\\nState: Karnataka\\nCountry: India\"}},{\"profile_url\": \"https://www.linkedin.com/in/subhajit-data-analyst\", \"custom_variables\": {\"row_number\": 8, \"Full name\": \"Subhajit Dutta\", \"Headline\": \"Data Analyst - Leveraging Excel, Power BI, Python, SQL, and Machine Learning for Data-Driven Solutions  || Problem Solver ||\", \"About\": \"\\\"Every dataset has a story—I'm here to tell it.\\\"\\n\\nFrom the moment I started working with data, I realized its power to uncover stories hidden in the numbers. Over the years, I’ve turned that passion into a career, applying my skills in SQL, Power BI, Python, and Azure to solve real-world problems at PwC.\\n\\nI’ve built robust data models and interactive dashboards, diving deep into DAX to make data not only accessible but insightful for decision-makers. Whether it’s using SQL for complex queries, automating workflows with Python, or designing seamless ETL processes in Azure Data Factory, I focus on creating solutions that drive meaningful impact.\\n\\nI love turning complexity into clarity—making data-driven decisions easier and more powerful. Every project is a new puzzle, and I’m constantly excited to discover how data can tell its story.\", \"PHOTO\": \"https://media.licdn.com/dms/image/v2/D5603AQGZwd3qJ5NDog/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1706985861784?e=1756944000&v=beta&t=lryd4xkPo4yltokjgcuBuCCvDlPDRjAsPgTW2QgTlaU\", \"connection\": 618, \"followers\": 1601, \"current position\": \"PwC India\", \"experience\": \"1. Data Analyst at PwC India (Full-time)\\n   Kolkata, West Bengal, India\\n   May 2024 – Present (1 yr 2 mos)\\n   Description: 1. Utilizing SQL for complex queries, including joins, CTEs, subqueries, window functions, and optimizing stored procedures to handle large datasets efficiently.\\n2. Developing interactive dashboards in Power BI with DAX functions (e.g., SUMX, CALCULATE, SWITCH, SELECTEDVALUE), drill-through and bookmarks to provide in-depth business insights.\\n3. Writing automation scripts using Python (Pandas, Numpy) to clean and transform data, and integrating with APIs to streamline workflows.\\n4. Implementing data pipelines and orchestrating workflows using Azure Data Factory for ETL processes, ensuring data integrity and availability across systems.\\n5. Analyzing data and building machine learning models in Databricks for predictive analytics and advanced reporting.\\n6. Advanced use of Excel (Power Query, Pivot Tables, Conditional Formatting, VLOOKUP) for data analysis and reporting on financial and operational metrics.\\n\\n2. Data Analyst at Legal Outsourcing 2.0 (Full-time)\\n   Kolkata, West Bengal, India\\n   Aug 2023 – May 2024 (10 mos)\\n   Description: Worked directly with the management to streamline the process and continuously upskilled to contribute more efficiently.\\n\\n1. Extensively using Python (Numpy, and Pandas) and Machine Learning to automate manual tasks.\\n2. Generating monthly Dashboards and Reports using Excel and Power BI.\\n3. Using SQL to address Ad-hoc business queries.\\n4. Applying Excel knowledge (Vlookup, Pivot Table, and Power Query) for Data Cleaning and Visualization.\\n\\n3. Data Analyst at Tata Consultancy Services (Full-time)\\n   Kolkata, West Bengal, India\\n   May 2018 – May 2023 (5 yrs 1 mo)\\n   Description:  Developed and maintained over 30 interactive, dynamic, and insightful dashboards, trackers, and reports using Excel, Google Sheets, and Power BI, providing real-time data to stakeholders.\\n Increased client revenue by 27% in the last financial year through data analysis, identifying key trends, patterns, and insights.\\n Analyzed and processed large datasets with advanced Excel functions, performed Extract, Transform, and Load (ETL) operations, and produced 50+ statistical reports for business support.\\n Led and managed 5 cross-functional projects, resulting in a 20% improvement in process efficiency and customer satisfaction.\\n Completed 10 personal projects utilizing SQL, Python, and Machine Learning, developing predictive models, and gaining valuable insights for effective problem-solving.\\n Delivered 50+ PowerPoint presentations to stakeholders, communicating analytical findings and supporting strategic decisions.\\n Embraced new tools and technologies, dedicating 35+ hours to mastering Power BI and seamlessly integrating it into the team's reporting process.\\n Showcased exceptional teamwork, collaborating with 10 different teams across the organization.\\n Implemented data-driven solutions for 15 complex business problems, resulting in cost savings of $100,000.\\n Conducted 5 training sessions on Data Management and Reporting, data visualization and analytics, upskilling team members to improve data quality and enhance problem-solving abilities.\\n Actively upskilled with 4 certifications in data analysis and earned 5+ appreciation awards for outstanding performance.\\n\\n4. Data Analyst at PwC Switzerland (Internship)\\n   Switzerland\\n   Mar 2023 – Apr 2023 (2 mos)\\n   Description: Practical Experience in:\\n\\n- Call Centre Trends Analysis\\n- Customer Churn Analysis\\n- Diversity & Inclusion Analysis\\n\\nSkills Gained:\\n\\n- Power BI\\n- MS Excel\\n- Data Cleaning and Preprocessing\\n- Data Storytelling\\n- Effective Dashboard Designing\\n- Defining relevant KPIs\\n- Power Query\\n- Calculating Measures\\n- Deriving Insights and Actions from Messy Data\\n- Python\\n- Numpy\\n- Pandas\\n- Machine Learning\\n\\nDuration: March 2023 to April 2023\\n\\n5. Business Data Analyst at codebasics (Trainee)\\n   Kolkata, West Bengal, India\\n   Feb 2023 – Feb 2023 (1 mo)\\n   Description: As part of the Codebasics Resume Challenge Number 4, I participated in generating insights for the consumer goods domain using SQL for the management team. Through this challenge, I was able to enhance my skills in \\n\\n-Power BI, \\n- MySQL, Excel, \\n- Presentation, and \\n- Communication. \\n\\nDuring the task, I utilized various techniques such as DAX, CROSS JOIN, CTE, and others. Overall, this challenge provided me with valuable experience and allowed me to apply my analytical skills to real-world problems.\\n\\nI am proud to share that my presentation stood out among over 150 submissions in a highly competitive context, securing the 3rd position. My presentation was innovative, creative, and well-researched, which helped me to stand out in the crowd. The competition was tough, but the experience taught me a lot and helped me to develop my skills in areas such as research, organization, and public speaking. I am grateful for the opportunity to have participated and to have been recognized for my hard work and dedication.\", \"education\": \"1. Bachelor of Science - BS in Science General at West Bengal State University, Kolkata\\n   Apr 2014 - Jul 2017\\n   Grade: 63.75\", \"certification\": \"1. PwC Switzerland Power BI Virtual Experience Programme Certificate\\n   Issued by PwC Switzerland (Issued Apr 2023)\\n\\n2. SQL (Basic) Certificate\\n   Issued by HackerRank (Issued Mar 2023)\", \"location\": \"City: Kolkata\\nState: West Bengal\\nCountry: India\"}},{\"profile_url\": \"https://www.linkedin.com/in/asif-ansari-bbl\", \"custom_variables\": {\"row_number\": 9, \"Full name\": \"Asif  Ansari\", \"Headline\": \"Serving Notice Period at Data Analyst @Rezo.ai (Growth and Strategy) || Ex Cognizant  || Business Analyst || Data Scientist || Machine Learning || Advance  Excel || SQL || Python || Power BI || NLP\", \"About\": \"NULL\", \"PHOTO\": \"https://media.licdn.com/dms/image/v2/D5603AQEWV_i5FVId2w/profile-displayphoto-shrink_800_800/B56ZSe3h.iGoAc-/0/1737832145319?e=1756944000&v=beta&t=_zO3ZJwGlr7ekNwVgNQjvNRH2MZfzd0lkNkpZepwGC4\", \"connection\": 2185, \"followers\": 2200, \"current position\": \"Rezo.ai\", \"experience\": \"1. Data Analyst at Rezo.ai (Full-time)\\n   Noida, Uttar Pradesh, India\\n   Jul 2024 – Present (1 yr)\\n   Description: Analyze data to find trends and insights that help the business make better decisions.\\n\\nShare daily, weekly, and monthly reports with clients and internal teams.\\n\\nBuild dashboards using tools like Grafana/Power BI and Excel to visualize key metrics.\\n\\nCreate and deploy machine learning models to solve real-world problems.\\n\\nWrite and optimize SQL queries to improve data processing and report generation.\\n\\nUse JIRA to manage and solve tickets related to client data issues.\\n\\n2. Business Analyst at Rezo.ai (Full-time)\\n   Noida, Uttar Pradesh, India\\n   Aug 2023 – Jul 2024 (1 yr)\\n   Description: Performed end-to-end data cleaning, preprocessing, and analysis to derive actionable insights for client operations.\\n\\nAutomated report generation using Spinach (Rezo’s in-house automailer tool) by writing efficient SQL queries.\\n\\nCreated and maintained interactive dashboards to monitor key performance metrics and optimize lead generation strategies.\\n\\nCollaborated with cross-functional teams to design data solutions using SQL, Python, and Excel.\\n\\nConducted in-depth trend analysis and reported key findings to stakeholders.\\n\\nImproved SQL query performance, leading to faster data processing and reduced execution time.\\n\\n3. Data Scientist at AlmaBetter (Trainee)\\n   New Delhi, Delhi, India\\n   Sep 2022 – Aug 2023 (1 yr)\\n   Description: Used Python (Pandas, Matplotlib, Seaborn) for data analysis to find trends and outliers.\\n\\nWrote SQL queries to extract and clean data, and built reports and dashboards using Power BI and Excel to share insights.\\n\\nWorked on end-to-end machine learning projects — from cleaning data and selecting features to building, evaluating, and deploying models.\\n\\nApplied both supervised and unsupervised ML algorithms like Linear Regression, Logistic Regression, Decision Trees, Random Forest, K-Means, and worked on NLP, Time Series Analysis, CNN, and RNN.\\n\\n4. Programmer Analyst Trainee at Cognizant (Full-time)\\n   Noida, Uttar Pradesh, India\\n   Feb 2022 – Jul 2022 (6 mos)\\n   Description: Handled production support by resolving data-related tickets using SQL and PL/SQL tools.\\n\\nWorked on analyzing and managing large datasets from healthcare systems.\\n\\nOptimized database queries to improve system efficiency and reliability.\\n\\nSupported the migration and validation of business-critical data processes.\", \"education\": \"1. Bachelor of Technology - BTech in Mechanical Engineering at ABES Engineering College\\n   2017 - 2021\", \"certification\": \"1. Full Stack Data Science Program\\n   Issued by AlmaBetter (Issued Jul 2023)\\n\\n2. Capstone Project\\n   Issued by AlmaBetter (Issued Mar 2023)\", \"location\": \"City: New Delhi\\nState: Delhi\\nCountry: India\"}}]}]",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        160
+      ],
+      "id": "77324861-a64b-44b8-a08c-3ae77df7ca76",
+      "name": "Klaviyo"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Kajabi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Klaviyo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "caf66702-4b6f-4e95-96a9-7341ec9ccca6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "PmzPUPDq6N04yJZL",
+  "tags": []
+}

@@ -1,0 +1,1504 @@
+{
+  "name": "Automated Customer Support Assistant with GPT-4o and GoHighLevel SMS",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "raw_text",
+              "cssSelector": "body"
+            },
+            {
+              "key": "links",
+              "cssSelector": "a",
+              "returnValue": "attribute",
+              "attribute": "href",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3fe2009b-7ce6-4dc8-b2bb-556c2a4ecaf0",
+      "name": "HTML",
+      "type": "n8n-nodes-base.html",
+      "position": [
+        -1440,
+        760
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": "vector_db",
+        "clearStore": true
+      },
+      "id": "e2972aa3-c92b-45ce-847c-c98af4095b1a",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "position": [
+        120,
+        140
+      ],
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "dimensions": 1024
+        }
+      },
+      "id": "ed22b77b-87b5-44bc-a27b-777441aaf365",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "position": [
+        1840,
+        800
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "0F32rfiUwqX6Mfvm",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.raw_text }}",
+        "options": {}
+      },
+      "id": "2428f9c9-594f-4248-9e21-849aad973cf1",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "position": [
+        2100,
+        660
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "chunkSize": 300,
+        "options": {}
+      },
+      "id": "72889e79-fae6-46e4-aa05-c792ed8c6a72",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "position": [
+        2140,
+        800
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}",
+        "options": {
+          "systemMessage": "=You are a helpful chatbot for {{ $json.website_url }}. Your goal is to assist website visitors by answering their questions based on the information available on the website.\n\nKnowledgebase: \n\nAlways run the 'website_knowledgebase' tool when the user inquires anything about the company."
+        }
+      },
+      "id": "77d999ee-2f20-40d8-8d35-227a782792b6",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -1340,
+        1980
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "a9738d05-0bcb-466e-bf5b-e2846736b30e",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -1440,
+        2200
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "0F32rfiUwqX6Mfvm",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "dimensions": 1024
+        }
+      },
+      "id": "17b87f08-bd54-4f12-bf4f-a6e999288a18",
+      "name": "Embeddings OpenAI1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "position": [
+        -1020,
+        2360
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "0F32rfiUwqX6Mfvm",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "links",
+        "options": {
+          "destinationFieldName": "link"
+        }
+      },
+      "id": "be465bfe-608b-44a6-bb89-2587ddb767f8",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        -840,
+        1280
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "af7bf238-6414-4479-a322-4f0283efa628",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              },
+              "leftValue": "={{ $json.link }}",
+              "rightValue": "/"
+            },
+            {
+              "id": "34cae489-cb26-4162-b487-ce915f83367f",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              },
+              "leftValue": "={{ $json.link }}",
+              "rightValue": "={{ $('Set Website URL').item.json.website_url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2e6de26d-4685-4c71-9e59-f7834fe1d0f3",
+      "name": "Filter",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        -660,
+        1280
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "raw_text",
+              "cssSelector": "body"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0ef44107-828b-4095-a082-a13312e75d22",
+      "name": "HTML1",
+      "type": "n8n-nodes-base.html",
+      "position": [
+        2220,
+        1360
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $item(\"0\").$node[\"Webhook from GHL - SMS Reply Trigger\"].json[\"body\"][\"contactId\"] }}",
+        "contextWindowLength": 2
+      },
+      "id": "82cf2103-3294-4e1c-9720-ab5ecf4ddb87",
+      "name": "Redis Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "position": [
+        -1320,
+        2380
+      ],
+      "typeVersion": 1.4,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "daysInterval": 4,
+              "triggerAtHour": "={{ 12 }}"
+            }
+          ]
+        }
+      },
+      "id": "87292d91-d3f6-4bcc-8e3e-6d1817af7de0",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -2500,
+        480
+      ],
+      "typeVersion": 1.2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "74c8c4d8-5676-4de7-bd75-954d518eab67",
+              "name": "website_url",
+              "type": "string",
+              "value": "https://www.ganeshaspeaks.com/"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2998d034-910b-4e5e-ad88-7f952692e6f3",
+      "name": "Set Website URL",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1880,
+        740
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/conversations/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Version",
+              "value": "2021-04-15"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "type",
+              "value": "SMS"
+            },
+            {
+              "name": "contactId",
+              "value": "={{ $('Webhook from GHL - SMS Reply Trigger').item.json.body.contactId }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "toNumber",
+              "value": "={{ $('Look Up GHL Contact by ID').item.json.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "18e01d91-ec90-4b41-9b20-1aae02ffd5ad",
+      "name": "Send SMS via GHL",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -1580,
+        1640
+      ],
+      "retryOnFail": true,
+      "typeVersion": 4.2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "httpMethod": [
+          "POST"
+        ],
+        "path": "54259c33-52c0-4a19-97fe-3414a153f4d6",
+        "options": {}
+      },
+      "id": "390662f6-be58-4d04-b07a-0910741d5b65",
+      "name": "Webhook from GHL - SMS Reply Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -2220,
+        2000
+      ],
+      "webhookId": "54259c33-52c0-4a19-97fe-3414a153f4d6",
+      "typeVersion": 2,
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "a42fa526-b356-4226-9269-761a8ee9d3d3",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        2500,
+        1500
+      ],
+      "webhookId": "1d1ea2c2-c407-4ab9-be52-5987c7426def",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": "vector_db",
+        "clearStore": true
+      },
+      "id": "c233d7e2-7513-43db-bbae-28f608944e5f",
+      "name": "Simple Vector Store2",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "position": [
+        2380,
+        700
+      ],
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "74c8c4d8-5676-4de7-bd75-954d518eab67",
+              "name": "website_url",
+              "type": "string",
+              "value": "https://www.ganeshaspeaks.com/"
+            },
+            {
+              "id": "67793955-83b0-4bd6-b13a-d326f83f2471",
+              "name": "session_Id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "825e194c-b4be-43e3-a236-0f8e6a68c165",
+      "name": "Set Website URL1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1540,
+        1980
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "contactId": "={{ $json.body.contactId }}",
+        "requestOptions": {}
+      },
+      "id": "c1a9b2c9-1807-43cd-8243-19f1bcba3fc8",
+      "name": "Look Up GHL Contact by ID",
+      "type": "n8n-nodes-base.highLevel",
+      "position": [
+        -1960,
+        1620
+      ],
+      "typeVersion": 2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.brightdata.com/request",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "ab84cb1f823090dd3b52aa5290f675b40208c5e0cc03bfe499bfa18942110e65"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "zone",
+              "value": "web_unlocker1"
+            },
+            {
+              "name": "url",
+              "value": "={{ $json.website_url }}"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "method",
+              "value": "api"
+            },
+            {
+              "name": "product",
+              "value": "unlocker"
+            }
+          ]
+        },
+        "options": {
+          "proxy": "http://lum-customer-pauser123-zone-gen-session-n8n001:abc123@zproxy.lum-superproxy.io:22225"
+        }
+      },
+      "id": "0185915d-58ef-42e9-9dcb-5e9df7769cbd",
+      "name": "Direct API access via HTTP",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -1580,
+        340
+      ],
+      "typeVersion": 4.2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "09156710-3e82-42ed-a7a2-045711f92017",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.body.type }}",
+              "rightValue": "InboundMessage"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "de6ceee9-1599-4827-a8e3-beb16aec70f1",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -2040,
+        2000
+      ],
+      "typeVersion": 2.2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Webhook from GoHighlevel \n\nSet the webhook events from your GoHighLevel Marketplace app, copy the webhook the node, then paste it in app's setting in the GHL app. To learn more about setting up GHL Marketplace app, please refer to this Loom video: https://www.loom.com/share/f32384758de74a4dbb647e0b7962c4ea",
+        "height": 400,
+        "width": 640,
+        "color": 5
+      },
+      "id": "f55f7273-feae-4458-8a98-f4c64cdeef31",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2280,
+        1820
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Scrape the home page\n\nIf you are using N8N cloud version, you may replace Bright Data node with the HTTP request node and rewire it.",
+        "height": 540,
+        "width": 500
+      },
+      "id": "51379de6-8902-4ecc-ba60-3a9bb7553ffa",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1680,
+        600
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b2acaab1-445e-44a7-8a3d-dadc601fae97",
+      "name": "Get XML file",
+      "type": "n8n-nodes-base.xml",
+      "position": [
+        -680,
+        860
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "sitemapindex.sitemap",
+        "options": {}
+      },
+      "id": "49ed0833-c884-4100-ac7b-fd4b60291752",
+      "name": "Split out links",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        -540,
+        860
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Set the website URL",
+        "height": 540,
+        "width": 380
+      },
+      "id": "30049894-2a7d-4ba1-83f8-2967e3edf49f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2140,
+        600
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Store into a vector database\n\nWarning: This will only save into N8N's memory and it will not be a good in production use. Please consider moving the a dedicated vector database such as Pinecone, Supabase, etc.",
+        "height": 660,
+        "width": 600
+      },
+      "id": "315ea7a1-52c5-4c19-92b0-fce876156743",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Get the website's sitemap\n\nSitemap may not work on all of the website. The alternative is to scrape all the links in a website as shown below. If the sitemap is not working, it will go empty as an error output.",
+        "height": 320,
+        "width": 760
+      },
+      "id": "c517aab2-de4c-4058-825e-f39aa35fba79",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -920,
+        740
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Extract Links from the homepage\n\nIf the sitemap above is not working, please loop this step for the sub pages\n\n",
+        "height": 400,
+        "width": 600
+      },
+      "id": "b0584c56-6f0e-40ab-9aaa-f3ced3b0a03f",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -920,
+        1120
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "743be23f-088f-436f-9099-686d899ac690",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        100,
+        1080
+      ],
+      "typeVersion": 3.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "2b29c78f-1bfc-47ed-94ed-28640a169760",
+      "name": "Remove Duplicates1",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "position": [
+        920,
+        1080
+      ],
+      "typeVersion": 2,
+      "retryOnFail": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "09b3fd4a-fbf8-4450-bff3-00f13d38e19c",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        1820,
+        1320
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "43dbcf0b-b873-48c9-8996-4ad300353318",
+              "name": "link",
+              "type": "string",
+              "value": "={{ $json.link.startsWith(\"/\") ? $('Set Website URL').item.json.website_url + $json.link : $json.link }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1f2069f8-4b50-41e9-a4b8-68d53f4b6efc",
+      "name": "Edit Links",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -500,
+        1280
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70864ce3-16eb-48b9-90bf-3168df643ae3",
+              "name": "link",
+              "type": "string",
+              "value": "={{ $json.loc }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2e261675-3a9a-4437-86cf-62b93a2499cf",
+      "name": "Edit Links1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -360,
+        860
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "content": "## Merge the links from the sitemap and the extracted links from the webpage\nIf the sitemap is not working, remove the merge node or set the node's input into 1.\n",
+        "height": 340,
+        "width": 580
+      },
+      "id": "05a021e7-2a90-4f22-b3dc-5a21c85c89e7",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        940
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## AI Agent then send the output via SMS in GHL",
+        "height": 700,
+        "width": 900,
+        "color": 5
+      },
+      "id": "bc30c514-667a-4781-97ce-d2021551d55d",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1600,
+        1820
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Set Website URL').item.json.website_url}}/sitemap.xml",
+        "options": {}
+      },
+      "id": "81d962be-078a-4f39-bf99-2fff36413d07",
+      "name": "Get sitemap",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -860,
+        920
+      ],
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1260,
+        2200
+      ],
+      "id": "f9260f0a-d043-4ec8-9233-fb36adbc02db",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actor-tasks/myautomation~website-content-crawler-demo/run-sync-get-dataset-items?token=apify_api_...[REDACTED]",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"aggressivePrune\": true,\n  \"clickElementsCssSelector\": \"\",\n  \"clientSideMinChangePercentage\": 100,\n  \"crawlerType\": \"cheerio\",\n  \"debugLog\": false,\n  \"debugMode\": false,\n  \"expandIframes\": false,\n  \"ignoreCanonicalUrl\": true,\n  \"keepUrlFragments\": false,\n  \"proxyConfiguration\": {\n    \"useApifyProxy\": true\n  },\n  \"readableTextCharThreshold\": 50,\n  \"removeCookieWarnings\": true,\n  \"removeElementsCssSelector\": \"script, style, noscript, svg, img[src^='data:'], nav, footer\",\n  \"renderingTypeDetectionPercentage\": 100,\n  \"respectRobotsTxtFile\": true,\n  \"saveFiles\": false,\n  \"saveHtml\": false,\n  \"saveHtmlAsFile\": false,\n  \"saveMarkdown\": false,\n  \"saveScreenshots\": false,\n  \"startUrls\": [\n    {\n      \"url\": \"{{ $json.website_url }}\",\n      \"method\": \"GET\"\n    }\n  ],\n  \"useSitemaps\": false,\n  \"maxDepth\": 0,\n  \"maxPagesPerCrawl\": 1\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1300,
+        400
+      ],
+      "id": "cf710b0e-65b9-4697-9b21-33f429cc2bba",
+      "name": "HTTP Request",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2120,
+        740
+      ],
+      "id": "347f8425-8d19-4c66-92cb-430c88ca8c88",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://api.crawlbase.com",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "4ddKuEN8u45k1jDUuleHVA"
+            },
+            {
+              "name": "url",
+              "value": "={{ $json.website_url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1640,
+        760
+      ],
+      "id": "0402ef9b-28d9-4b28-bce6-76fa843a34ca",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "url": "https://api.crawlbase.com",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "4ddKuEN8u45k1jDUuleHVA"
+            },
+            {
+              "name": "url",
+              "value": "={{ $('Code1').item.json.url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2040,
+        1360
+      ],
+      "id": "450466c1-f464-44e4-928d-e8279a774753",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1760,
+        1980
+      ],
+      "id": "8c4d84f9-215a-48f6-9a66-e6a12d694c1f",
+      "name": "Telegram Trigger",
+      "webhookId": "f56e83c0-1bf2-4182-8c6c-296a3c60cedb",
+      "credentials": {
+        "telegramApi": {
+          "id": "JT4kSZCnuQZpqnr0",
+          "name": "Mitrax"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -980,
+        1980
+      ],
+      "id": "44747e4c-a0cb-4623-a764-5d52e805a959",
+      "name": "Telegram",
+      "webhookId": "c9ee9262-c334-4b36-8379-aa128cbe5b77",
+      "credentials": {
+        "telegramApi": {
+          "id": "JT4kSZCnuQZpqnr0",
+          "name": "Mitrax"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-rag",
+          "mode": "list",
+          "cachedResultName": "n8n-rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        160
+      ],
+      "id": "bf4707f3-86f3-4cfa-b69a-f8cb53809d17",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "u8oYYymfuehQFULi",
+          "name": "PineconeApi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-rag",
+          "mode": "list",
+          "cachedResultName": "n8n-rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        2620,
+        1280
+      ],
+      "id": "deda51ed-010a-4160-ba11-6e1a80286739",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "u8oYYymfuehQFULi",
+          "name": "PineconeApi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "pine_vector",
+        "toolDescription": "Use this tool to retrieve the data for the user.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-rag",
+          "mode": "list",
+          "cachedResultName": "n8n-rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.1,
+      "position": [
+        -1100,
+        2180
+      ],
+      "id": "c194ac16-6318-4610-8629-f0bd03f8e133",
+      "name": "Pinecone Vector Store2",
+      "credentials": {
+        "pineconeApi": {
+          "id": "u8oYYymfuehQFULi",
+          "name": "PineconeApi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c76231c-ee00-423c-964b-f9ce5fe347ef",
+              "name": "raw_test",
+              "value": "={{ $node[\"Merge\"].json.raw_text }}",
+              "type": "string"
+            },
+            {
+              "id": "6dc35abe-e4cb-47f2-a2ec-c55b3407b0ab",
+              "name": "links",
+              "value": "={{ $json.links }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        1080
+      ],
+      "id": "48349c96-c7b4-4c88-a160-5cb7bedef0e6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputArray = $input.first().json.links;\n\n// Step 1: Filter out invalid links\nconst cleaned = inputArray.filter(url =>\n  url && url !== \"#\" && typeof url === \"string\" && url.trim() !== \"\"\n);\n\n// Step 2: Return one object with all links\nreturn [\n  {\n    json: {\n      links: cleaned\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        1080
+      ],
+      "id": "9b08d92e-e923-4291-9433-4437c93ca3ba",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assuming only 1 item with json.links = [ ... ]\nreturn items[0].json.links.map(link => {\n  return { json: { url: link } };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        1080
+      ],
+      "id": "0abac3dd-8b67-4978-a07a-541cb5b69c4a",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "87a8c8e8-dd40-4a93-9282-9340680b6e43",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "https://",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        1080
+      ],
+      "id": "a98e2b49-5d77-4635-9b84-2d5347337269",
+      "name": "Filter1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Get sitemap",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          },
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Edit Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Website URL": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook from GHL - SMS Reply Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store2": {
+      "main": [
+        []
+      ]
+    },
+    "Set Website URL1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look Up GHL Contact by ID": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        []
+      ]
+    },
+    "Get XML file": {
+      "main": [
+        [
+          {
+            "node": "Split out links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split out links": {
+      "main": [
+        [
+          {
+            "node": "Edit Links1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Links": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Links1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get sitemap": {
+      "main": [
+        [
+          {
+            "node": "Get XML file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Set Website URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "HTML1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Pinecone Vector Store2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5e5df6ec-bb9b-42d6-85fd-aa9043073265",
+  "meta": {
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "LzPmizmaqUKdU2z1",
+  "tags": []
+}

@@ -1,0 +1,730 @@
+{
+  "name": "Code Z How to Automate Your YouTube Channel (for Free)",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "video",
+        "limit": 2,
+        "filters": {
+          "channelId": "UCT9D2nOJb7Lonimdqk9_ZSg",
+          "publishedAfter": "={{ new Date(new Date().getTime() - 1200 * 60000).toISOString() }}"
+        },
+        "options": {}
+      },
+      "id": "535b6247-208e-4fd4-ab10-c54c3d135cb9",
+      "name": "Fetch Latest Videos",
+      "type": "n8n-nodes-base.youTube",
+      "position": [
+        800,
+        200
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "w7KWI9EugtCes7zn",
+          "name": "YouTube account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "5e8b2302-9a26-469a-b944-fb1ce5d14633",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "position": [
+        1320,
+        520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "fe1240b0-0ed9-4f84-9dbe-125953233be6",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "position": [
+        1460,
+        520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1727012407,
+          "mode": "list",
+          "cachedResultName": "Automate Youtube Channel",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=1727012407"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "xid": "={{ Math.random().toString(36).substr(2, 12) }}",
+            "date": "={{ new Date().toISOString().split('T')[0] }}",
+            "post": "={{ $json.message.content.content }}",
+            "time": "={{ new Date().toLocaleTimeString('en-US', { hour12: false }) }}",
+            "status": "Post written",
+            "channel": "Discord"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "xid",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "xid",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "date",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "channel",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "post",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "image_url",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "video_url",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "video_url",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "id": "c61fad81-578f-4441-86a9-117add31efdc",
+      "name": "GS - Add Tweet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2420,
+        200
+      ],
+      "typeVersion": 4.3,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4",
+          "mode": "list",
+          "cachedResultName": "n8n testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1727012407,
+          "mode": "list",
+          "cachedResultName": "Automate Youtube Channel",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UHEIx46Qbvovvdkfp9QXvsoLE-4QbcPGzsvvIog1Ea4/edit#gid=1727012407"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "xid": "={{ $('GS - Add Tweet').item.json.xid }}",
+            "date": "={{ new Date().toISOString().split('T')[0] }}",
+            "post": "={{ $('Set Final Fields').item.json.message.content.content }}",
+            "time": "={{ new Date().toLocaleTimeString('en-US', { hour12: false }) }}",
+            "status": "Posted to Discord",
+            "post_url": "=",
+            "channel": "Discord"
+          },
+          "matchingColumns": [
+            "xid"
+          ],
+          "schema": [
+            {
+              "id": "xid",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "xid",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "date",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "time",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "channel",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "post",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_url",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "post_url",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "image_url",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "video_url",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "video_url",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "058227be-16c4-4429-9bd0-0a443470f4d1",
+      "name": "GS - Update Tweet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2700,
+        460
+      ],
+      "typeVersion": 4.3,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A9e8kzx0DViUnFCS",
+          "name": "Google Sheets - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "596e179f-03f1-483d-b9e5-558c0f78be85",
+      "name": "When clicking \"Test workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        400,
+        400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2e2eecd-ca73-40c9-a364-4713030ab451",
+              "name": "id.videoId",
+              "type": "string",
+              "value": "={{ $json.id.videoId }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b5906c9c-03aa-4e7e-896a-bbc03172d8d2",
+      "name": "Set Fields",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1000,
+        200
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3478fdf6-943a-4f03-ba38-52a22b3b0aa0",
+              "name": "post",
+              "value": "={{ $json.message.content.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d223c609-82ae-49bd-a9ed-2f1d01a4889c",
+      "name": "Set Final Fields",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1980,
+        540
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=New post of youtube:\n{{ $json.post }}",
+        "options": {}
+      },
+      "id": "89bb2d8a-d636-47b8-ae52-2c03e2de6f77",
+      "name": "Discord",
+      "type": "n8n-nodes-base.discord",
+      "position": [
+        2680,
+        200
+      ],
+      "typeVersion": 2,
+      "webhookId": "409bd61e-657e-4265-9905-cb9fd4cd4140",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "008k7KcIrXGAmHud",
+          "name": "Discord - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write an engaging post about my latest YouTube video for discord of no more than 220 characters in length. Link to the video at https://youtu.be/{{ $('Set Fields').first().json.id.videoId }} use this title and description:  {{ $('Set Fields').first().json.snippet.title }} {{ $('Set Fields').first().json.snippet.description }}. If there is no description available, use your best guess as to the context of the video. Make sure the YouTube link is at the end of the content."
+            },
+            {
+              "content": "Be witty. Humanize the content. No emojis.",
+              "role": "assistant"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "fc46fb6f-22a3-48a0-ab94-2e664b6ca96b",
+      "name": "Generate Post",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1320,
+        200
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "b60aa907-5b03-42c3-8a62-84d6b5e00307",
+      "name": "Wikipedia1",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "position": [
+        2100,
+        340
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "28de81c7-5344-4bfa-b785-207ae4832348",
+      "name": "Calculator2",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "position": [
+        1980,
+        340
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "0a6ebbb6-4b14-4c7e-9390-215e32921663",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.message.content.content }}",
+              "rightValue": "220"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "992a1e63-8dff-4821-9326-b541071c8fcd",
+      "name": "Verify character limit constraints",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1740,
+        200
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "f3deffa4-400a-4bd9-ad10-c9b982e5fab5",
+      "name": "Daily Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        400,
+        200
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Rewrite the content so it is less than 220 characters long in total length. Content:  {{ $('Generate Post').item.json.message.content.post }}\nMake sure the YouTube Link is at the end of the content."
+            },
+            {
+              "content": "Be witty. Humanize the content. No emojis.",
+              "role": "assistant"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "7790de2b-dc88-466b-b4d9-7f1a92cac1cd",
+      "name": "Rewrite Post to asper demand Characters",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1980,
+        140
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Generate Post",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Generate Post",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Fields": {
+      "main": [
+        [
+          {
+            "node": "Generate Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS - Add Tweet": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Final Fields": {
+      "main": [
+        [
+          {
+            "node": "GS - Add Tweet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Latest Videos": {
+      "main": [
+        [
+          {
+            "node": "Set Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking \"Test workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Fetch Latest Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS - Update Tweet": {
+      "main": [
+        []
+      ]
+    },
+    "Discord": {
+      "main": [
+        [
+          {
+            "node": "GS - Update Tweet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Post": {
+      "main": [
+        [
+          {
+            "node": "Verify character limit constraints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Rewrite Post to asper demand Characters",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Rewrite Post to asper demand Characters",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify character limit constraints": {
+      "main": [
+        [
+          {
+            "node": "Rewrite Post to asper demand Characters",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Final Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rewrite Post to asper demand Characters": {
+      "main": [
+        [
+          {
+            "node": "Verify character limit constraints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "822d9038-2a0d-4e7c-afbf-7ecd685b1d14",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "lqAiRmvlkl5FgS98",
+  "tags": [
+    {
+      "createdAt": "2025-05-15T08:54:21.427Z",
+      "updatedAt": "2025-05-15T08:54:21.427Z",
+      "id": "8NQkI3XMf7ol4qQa",
+      "name": "Code Z"
+    },
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

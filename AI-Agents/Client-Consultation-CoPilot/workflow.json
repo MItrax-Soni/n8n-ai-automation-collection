@@ -1,0 +1,556 @@
+{
+  "name": "Code Z Client Consultation Co-Pilot",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "payment_intent.succeeded"
+        ]
+      },
+      "id": "a4a397b1-8f21-45eb-9a10-4d26c92c477b",
+      "name": "Stripe Trigger",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        0
+      ],
+      "webhookId": "3441043b-dd14-4d3b-8b73-f99a4c621d59",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appXptb25Fz6B0wNy",
+          "mode": "list",
+          "cachedResultName": "form_data",
+          "cachedResultUrl": "https://airtable.com/appXptb25Fz6B0wNy"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblVTXstClj53N99D",
+          "mode": "list",
+          "cachedResultName": "demo",
+          "cachedResultUrl": "https://airtable.com/appXptb25Fz6B0wNy/tblVTXstClj53N99D"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json['Name '] }}",
+            "email": "={{ $json.Email }}",
+            "Payment": "={{ $json.Payment }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Payment",
+              "displayName": "Payment",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "aa94ba5c-de3c-4f54-9ff3-9059909865f9",
+      "name": "Airtable",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -40,
+        -40
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "HeGdR3QyvgLvAByB",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Welcome {{ $json.fields.Name }}",
+        "message": "=Hi {{ $json.fields.Name }},\n\nThanks for joining. Please fill the following form to get started:\n\nhttps://aiworkshop.app.n8n.cloud/form-test/45b2d14b-24b8-4604-9a2f-8504da0b49bf\n\nThanks, \n\nAI Workshop Team\n\n\n",
+        "options": {}
+      },
+      "id": "a4f599ef-348a-477d-8a0e-8a48f254dc68",
+      "name": "Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        180,
+        -40
+      ],
+      "webhookId": "9e4dc89a-022b-4c23-ab60-41dbf187bbd0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Stripe Test",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Payment",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5383aae5-800e-4d61-a931-48f4b5dcea37",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -340,
+        -160
+      ],
+      "webhookId": "45b2d14b-24b8-4604-9a2f-8504da0b49bf"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.perplexity.ai/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer  pplx-...[REDACTED]"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.1-sonar-small-128k-online\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a professional assistant that creates detailed, insightful consultation guides for clients. Each guide should include the client's background, their company profile, relevant industry trends, and potential challenges or opportunities related to their role.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Create a consultation guide for {{ $json['Name '] }}, who is an associate that works at {{ $json.Industry }} in the {{ $json.Industry }} industry. Include insights on their background, a profile of their company, current industry trends, and potential challenges or opportunities relevant to their role.\"\n    }  \n  ],\n\n  \"max_tokens\": 500,\n  \"temperature\": 0.2,\n  \"top_p\": 0.9,\n  \"return_citations\": true,\n  \"search_domain_filter\": [\n    \"perplexity.ai\"\n  ],\n  \"return_images\": false,\n  \"return_related_questions\": false,\n  \"search_recency_filter\": \"month\",\n  \"top_k\": 0,\n  \"stream\": false,\n  \"presence_penalty\": 0,\n  \"frequency_penalty\": 1\n}",
+        "options": {}
+      },
+      "id": "80c1833e-972b-463d-82ea-93af0a3510c9",
+      "name": "Perplexity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        160
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1tYsH9SvSu9JIFi6cfX_xhV6TbGPMyXwBAFaMdGvlSUc/edit?tab=t.71ocx5p65a0j"
+      },
+      "id": "17643297-9f99-4cea-9c2f-7d2178764d15",
+      "name": "Google Docs",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        -440,
+        640
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "h1AZf13jIidn6zpr",
+          "name": "myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f8e6cfd2-c2e8-4558-97d0-b7c9b2142b40",
+      "name": "SerpAPI",
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        120,
+        820
+      ],
+      "credentials": {
+        "serpApi": {
+          "id": "kHtfgjCiyHtJWJFI",
+          "name": "SerpAPI prachi"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "4e947fa6-951d-44b5-9d2e-d88e9fdc045d",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        820
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "bnfK3QmVKbiIVlKK",
+          "name": "OpenAi account 4"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "aa46edc4-47aa-462f-9eff-3543233657df",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Stripe Test",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Payment",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Industry"
+            },
+            {
+              "fieldLabel": "Job Title"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d96926a7-ad03-4f19-943e-d0630ca7e9b3",
+      "name": "On form submission1",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -440,
+        240
+      ],
+      "webhookId": "1c8ac4e9-bbbc-4393-a031-1a0ed2e4ab24"
+    },
+    {
+      "parameters": {
+        "agent": "conversationalAgent",
+        "promptType": "define",
+        "text": "=Based on the transcript below, identify the customer's key questions, assess the effectiveness of the client's communication and preparedness during the call, and provide a brief summary of the main points discussed along with actionable recommendations.\n\nIf you need more information feel free to search the internet. \n\n\ntranscript:  {{ $json.content }}\n",
+        "options": {}
+      },
+      "id": "12328d57-b163-41e9-a220-c3596625b093",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -160,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "fileId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        300,
+        640
+      ],
+      "id": "00207431-d86c-40d7-8523-794d8aff215f",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "InlkYQHH0479DxKK",
+          "name": "Google Drive account 2"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are a professional assistant that creates detailed, insightful consultation guides for clients. Each guide should include the client's background, their company profile, relevant industry trends, and potential challenges or opportunities related to their role.",
+              "role": "system"
+            },
+            {
+              "content": "=\"Create a consultation guide for {{ $json['Name '] }}, who is an associate that works at {{ $json.Industry }} in the {{ $json.Industry }} industry. Include insights on their background, a profile of their company, current industry trends, and potential challenges or opportunities relevant to their role."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -160,
+        380
+      ],
+      "id": "f281701f-0a69-482a-87f3-ae75d73be56e",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "bnfK3QmVKbiIVlKK",
+          "name": "OpenAi account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission1').item.json.Email }}",
+        "subject": "Consultation Guide",
+        "emailType": "text",
+        "message": "={{ $json.message.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        260
+      ],
+      "id": "f9ee8c0c-6db0-4c62-a33a-d1e29fe28f72",
+      "name": "Gmail1",
+      "webhookId": "4c65f3c0-5646-4723-9b77-4bf5e17cfd37",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Instructions to build AI Agent/AI Automation\n\nConsultation Co-Pilot\n\nHere is the pitch:\n\nThe Consultation Co-Pilot is designed to enhance the quality and efficiency of client consultations. By automating tasks like payment processing, client data collection, and research, it allows you to focus on delivering value during the session. The system also provides post-call feedback, helping you improve with every consultation. The paid consultation serves as an entry point for larger projects, giving clients a taste of what you can offer and building trust for more significant, long-term collaborations. This creates a seamless, value-driven process for both sides.\n\nThese are the steps so far:\n\n1 Stripe payment goes through.\n\n2 CRM: Create a record in Airtable or Notion.\n\n3 Email the customer with details and a link to a form (Paperform).\n\n4 Customer fills out the form with personal and company details. At the end of the form, there's a link to book a session via Calendly.\n\n5 The agent researches the customer’s industry, company, and person.\n\n6 Using the form data and research, a consultation guide is created for you.\n\n7 After the Zoom consultation, download the video and create a transcript.\n\n8 From the transcript, extract the customer’s questions, evaluate the quality of the call (critique your performance), and write a quick summary.\n\n9 Send an email to the customer with a summary of the call and potential next steps. You review the email first, and once approved (possibly via a Slack message), it is sent out.\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes/)",
+        "height": 780,
+        "width": 580
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1340,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "db263835-5cb1-4eff-bc3e-136fa4ebbd8b",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Stripe Trigger": {
+      "main": [
+        [
+          {
+            "node": "Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Docs": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission1": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Perplexity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Gmail1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perplexity": {
+      "main": [
+        [
+          {
+            "node": "Gmail1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "484224ea-f387-40cd-971b-de75aadb2351",
+  "meta": {
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "hl6fexZL04J4TWFr",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

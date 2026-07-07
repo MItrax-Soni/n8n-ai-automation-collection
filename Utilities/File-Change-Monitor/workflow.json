@@ -1,0 +1,311 @@
+{
+  "name": "Monitor a file for changes and send an alert",
+  "nodes": [
+    {
+      "parameters": {
+        "message": "={{ $json.output.Body }}",
+        "additionalFields": {
+          "externalId": "={{ $json.output.EventID }}",
+          "locationFieldsUi": {
+            "locationFieldsValues": {
+              "latitude": "52.3984235",
+              "longitude": "13.0544149"
+            }
+          }
+        }
+      },
+      "name": "SIGNL4 Alert",
+      "type": "n8n-nodes-base.signl4",
+      "position": [
+        1180,
+        -140
+      ],
+      "typeVersion": 1,
+      "id": "91fbb33b-ae72-48c0-80dd-bd5e44986fe6",
+      "credentials": {
+        "signl4Api": {
+          "id": "zH1HZrf4uJl2XQfW",
+          "name": "SIGNL4 - ved.krivy@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "resolve",
+        "externalId": "={{ $json.output.EventID }}"
+      },
+      "name": "SIGNL4 Resolve",
+      "type": "n8n-nodes-base.signl4",
+      "position": [
+        1200,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "08fd2439-c0f0-4162-9bb8-bafea8e662b9",
+      "credentials": {
+        "signl4Api": {
+          "id": "zH1HZrf4uJl2XQfW",
+          "name": "SIGNL4 - ved.krivy@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.output.Done }}",
+              "value2": "={{ true }}"
+            }
+          ]
+        },
+        "combineOperation": "=all"
+      },
+      "name": "IF",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        920,
+        -120
+      ],
+      "typeVersion": 1,
+      "id": "02f9e6da-ae6d-4cfc-acab-70634d6cb229"
+    },
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        }
+      },
+      "name": "Cron",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        0,
+        60
+      ],
+      "typeVersion": 1,
+      "id": "a9e695a9-42f7-4ddc-a668-895cdbb64232"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.File[0].filename }}",
+        "dataPropertyName": "=File",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -120
+      ],
+      "id": "78677edb-9ab3-40e9-8016-d880fc41144d",
+      "name": "Read/Write Files from Disk",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "formTitle": "File",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "File",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -120
+      ],
+      "id": "96baee99-a19e-44cb-9131-d38aff5d6fd4",
+      "name": "On form submission",
+      "webhookId": "4cd80c1a-86ea-442b-9ab3-263c6b795d82"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "File",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        340,
+        -120
+      ],
+      "id": "8f3a7297-19ec-4589-85ad-664519e83189",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.data }}\n\nFetch the body, done and eventid from this message",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "Body",
+              "description": "Body data",
+              "required": true
+            },
+            {
+              "name": "Done",
+              "type": "boolean",
+              "description": "Done data which is true or false",
+              "required": true
+            },
+            {
+              "name": "EventID",
+              "description": "Add the event id",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -120
+      ],
+      "id": "88a49f57-4925-45b7-a00c-5cbb0b13a340",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        540,
+        100
+      ],
+      "id": "4d2db5e7-1528-40d4-aa1e-87487b3c343f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "IF": {
+      "main": [
+        [
+          {
+            "node": "SIGNL4 Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SIGNL4 Resolve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SIGNL4 Alert": {
+      "main": [
+        []
+      ]
+    },
+    "Cron": {
+      "main": [
+        []
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "IF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5cc943ba-b649-4394-afdc-eea7fe4911f4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "6w0UwqHPwfFAO9yh",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}

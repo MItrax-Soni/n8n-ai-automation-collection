@@ -1,0 +1,567 @@
+{
+  "name": "mitrax-invoice_doc",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -420,
+        -300
+      ],
+      "id": "f32e260d-0140-49ed-8058-3555790167a5",
+      "name": "Telegram Trigger",
+      "webhookId": "07a3d1a3-abe8-4c1a-b778-176696c46f4d",
+      "credentials": {
+        "telegramApi": {
+          "id": "V6ZsJuaYCTVAjVoW",
+          "name": "Mitrax"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a field formatter.\nYou will be provided by some text in which your job is to give separate fields.\nEg:- name-mitrax\nemail-mit@gmail.com\nin output, the field name is name and value is mitrax.\nThe sequence should be:\n1.name\n2.email\n3.phone\n4.client company name\n5.total due\n\nThis is the text given :  {{ $json.message.text }}\nChat id : {{ $json.message.from.id }}",
+              "role": "system"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -200,
+        -300
+      ],
+      "id": "70c23610-38c1-46fe-8a71-d622dcfe5f1d",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "bnfK3QmVKbiIVlKK",
+          "name": "OpenAi account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Invoice Got Updated ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        -400
+      ],
+      "id": "597f759f-e765-45fc-a922-ead1ef6d0578",
+      "name": "Telegram",
+      "webhookId": "9811a32c-7fe3-4121-b40d-7051105bf859",
+      "credentials": {
+        "telegramApi": {
+          "id": "V6ZsJuaYCTVAjVoW",
+          "name": "Mitrax"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "https://docs.google.com/document/d/1tYsH9SvSu9JIFi6cfX_xhV6TbGPMyXwBAFaMdGvlSUc/edit?tab=t.0",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "[client_name]",
+              "replaceText": "={{ $json.message.content.name }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "[clientph]",
+              "replaceText": "={{ $json.message.content.phone }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "[total_due]",
+              "replaceText": "={{ $json.message.content['total due'] }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "your@email.com",
+              "replaceText": "={{ $json.message.content.email }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "[client_company_name]",
+              "replaceText": "={{ $json.message.content['client company name'] }}",
+              "matchCase": true
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        176,
+        -200
+      ],
+      "id": "d53b0c3a-c7a8-45ec-9905-d5a7a684ce96",
+      "name": "Google Docs1",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "h1AZf13jIidn6zpr",
+          "name": "myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1tYsH9SvSu9JIFi6cfX_xhV6TbGPMyXwBAFaMdGvlSUc"
+        },
+        "name": "Copy-DEMO",
+        "options": {
+          "description": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        396,
+        -200
+      ],
+      "id": "50a060a9-1573-4cea-9af4-8691541247c6",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "gSziB9EMUWWs1jI5",
+          "name": "Google Drive - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        616,
+        -200
+      ],
+      "id": "9cbd14c7-c78b-42f0-885f-dbbfeda12818",
+      "name": "Google Drive1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "gSziB9EMUWWs1jI5",
+          "name": "Google Drive - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "mitrax.krivy@gmail.com",
+        "subject": "Verification",
+        "emailType": "text",
+        "message": "Verify this!!!",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1496,
+        -300
+      ],
+      "id": "b8bba03d-65d5-4e66-9c1a-49fccd112f83",
+      "name": "Gmail",
+      "webhookId": "b2779f23-4f67-446e-a5d9-b0197cd035a8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.id }}/export?mimeType=application/pdf",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $credentials.oauthToken }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        836,
+        -200
+      ],
+      "id": "3b13c820-5ccc-4596-b081-69cabaf41382",
+      "name": "HTTP Request1",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "h1AZf13jIidn6zpr",
+          "name": "myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "Copy",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1rNfvl15hgMWKikxvxo-BqBz5Zyulj-5Z",
+          "mode": "list",
+          "cachedResultName": "n8n Testing",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1rNfvl15hgMWKikxvxo-BqBz5Zyulj-5Z"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1056,
+        -200
+      ],
+      "id": "d73af056-9f8e-4c73-b719-3ebca2c6afc9",
+      "name": "Google Drive2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "gSziB9EMUWWs1jI5",
+          "name": "Google Drive - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1276,
+        -200
+      ],
+      "id": "cb3a1e1b-25c7-4a2f-b583-c45b9c1ee8cd",
+      "name": "Google Drive3",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "gSziB9EMUWWs1jI5",
+          "name": "Google Drive - my automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "file": "={{ $json.webViewLink }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1496,
+        -100
+      ],
+      "id": "fcdff0a6-d4d6-40ba-bf24-d5f35db16698",
+      "name": "Telegram1",
+      "webhookId": "d11a8b4b-5e82-49d5-af86-5c33a9619828",
+      "credentials": {
+        "telegramApi": {
+          "id": "V6ZsJuaYCTVAjVoW",
+          "name": "Mitrax"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "labelIds": []
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -420,
+        160
+      ],
+      "id": "b4ec7af6-ce82-47ce-9b6f-8a646495c072",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "mitrax.krivy@gmail.com",
+        "subject": "verify ",
+        "message": "Was this above pdf up to the mark ?",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1936,
+        -300
+      ],
+      "id": "0898f858-d899-4e90-b356-aa921ec0094f",
+      "name": "Gmail1",
+      "webhookId": "93398dc1-ee2d-415a-b1aa-082511c1d744",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bTDSnVkJJ4ICq5kD",
+          "name": "Gmail account My Automation"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1716,
+        -300
+      ],
+      "id": "19bc64ab-839a-4fc0-9b8c-716b3d47eba2",
+      "name": "Wait",
+      "webhookId": "ba30a632-29b6-4c9d-b9ff-d2c99179c2d0"
+    },
+    {
+      "parameters": {
+        "content": "##1. Get the Google Doc File ID\nCopy it from the URL:\nhttps://docs.google.com/document/d/{FILE_ID}/edit\n\n2. Add HTTP Request Node\nMethod: GET\n\nURL:\n\nbash\nCopy\nEdit\nhttps://www.googleapis.com/drive/v3/files/{{ $json[\"fileId\"] }}/export?mimeType=application/pdf\nAuthentication: Predefined Credential Type: OAuth2\n\nCredential: Use Google Drive or custom Google API OAuth2\n\nSend Headers:\n\nAuthorization: Bearer {{ $credentials.oauthToken }} (n8n handles this internally)\n\nResponse Format: File\n\nDownload File: Yes\n\nBinary Property Name: data\n\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/sticky-notes",
+        "height": 740,
+        "width": 380
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2120,
+        -460
+      ],
+      "typeVersion": 1,
+      "id": "f461031d-9202-4387-8a7f-b3cd45e26270",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Docs1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Docs1": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Google Drive1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Google Drive2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive2": {
+      "main": [
+        [
+          {
+            "node": "Google Drive3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive3": {
+      "main": [
+        [
+          {
+            "node": "Telegram1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Gmail1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1f0614cb-08a8-4ab1-8bb0-d600f3d43ca7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "IC0m2npB4fAg1V2U",
+  "tags": [
+    {
+      "createdAt": "2025-05-27T05:07:01.736Z",
+      "updatedAt": "2025-05-27T05:07:01.736Z",
+      "id": "7yubx24dptMmIGr2",
+      "name": "Mitrax"
+    }
+  ]
+}

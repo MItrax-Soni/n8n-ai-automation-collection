@@ -1,0 +1,265 @@
+{
+  "name": "Elevenlaps-MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "1a12d9b1-ba3e-422f-95f1-7789979746f2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "796c2367-4c56-424c-bf5e-5569f6ecea58",
+      "name": "MCP Server Trigger",
+      "webhookId": "1a12d9b1-ba3e-422f-95f1-7789979746f2"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "myautomation@krivyco.com",
+          "mode": "list",
+          "cachedResultName": "myautomation@krivyco.com"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Time', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End_Time', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -260,
+        220
+      ],
+      "id": "96e05008-4b66-431a-9de0-9438afc13b87",
+      "name": "Get Availability",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "W5b0Ri1sMS6ZF7WH",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "myautomation@krivyco.com",
+          "mode": "list",
+          "cachedResultName": "myautomation@krivyco.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', ``, 'string') }}"
+          ],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "guestsCanInviteOthers": true,
+          "guestsCanModify": false,
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -120,
+        220
+      ],
+      "id": "03c3ebdd-d68f-448a-9e63-a9c1313cdbaf",
+      "name": "Create an Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "W5b0Ri1sMS6ZF7WH",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "myautomation@krivyco.com",
+          "mode": "list",
+          "cachedResultName": "myautomation@krivyco.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {
+          "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+          "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        20,
+        220
+      ],
+      "id": "a4071b50-8322-4539-ba39-42cc59a0e364",
+      "name": "Update an Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "W5b0Ri1sMS6ZF7WH",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Delete an event in Google Calendar",
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "myautomation@krivyco.com",
+          "mode": "list",
+          "cachedResultName": "myautomation@krivyco.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        220
+      ],
+      "id": "3f31dce3-c3e7-40bb-9656-bcc5e3efba9f",
+      "name": "Delete an Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "W5b0Ri1sMS6ZF7WH",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "myautomation@krivyco.com",
+          "mode": "list",
+          "cachedResultName": "myautomation@krivyco.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        220
+      ],
+      "id": "bae6ef6f-e4c6-42f3-b26b-fd27ccf26b3c",
+      "name": "Get an Event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "W5b0Ri1sMS6ZF7WH",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get Current Date and Time",
+        "options": {
+          "timezone": "Asia/Kolkata"
+        }
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        440,
+        220
+      ],
+      "id": "db69cfeb-8cb0-4a94-b7ec-62bfd97a7f8e",
+      "name": "Current Date & Time"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update an Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete an Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an Event": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Current Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7b11105b-70bd-4e39-b6a4-0d4a8795a740",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "KTSXs90JdjRRKkKn",
+  "tags": []
+}

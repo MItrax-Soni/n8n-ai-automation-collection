@@ -1,0 +1,1507 @@
+{
+  "name": "Code Z AI Assistant with Google Task by Mathew Savage",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9795a9ee-e316-41b5-a259-0d7e341892f3",
+              "name": "task_name",
+              "value": "={{ $json.message.content[\"Task Name\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "afc12ee2-66d4-4e34-8cae-efe2300a0b4d",
+              "name": "list_name",
+              "value": "={{ $json.message.content[\"List Name\"].replace(/\\blist\\b/i, \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "9ad938cf-18ef-460b-8d08-3be22c81ef9e",
+              "name": "operation",
+              "value": "={{ $json.message.content.Operation }}",
+              "type": "string"
+            },
+            {
+              "id": "70a5e0ee-9c22-4890-893b-a8e813efa0bb",
+              "name": "notes",
+              "value": "={{ $json.message.content.Notes }}",
+              "type": "string"
+            },
+            {
+              "id": "6af77db5-3fb7-4034-9ca9-c8024feeac42",
+              "name": "prompt",
+              "value": "={{ $json.message.content.Text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "84336c5e-07f9-4f12-8ad4-2345b18dbd01",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1760,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "task": "={{ $json.id }}",
+        "returnAll": true,
+        "additionalFields": {}
+      },
+      "id": "111330d7-81e8-4026-8f19-a92cdc5e7a18",
+      "name": "Get All Tasks",
+      "type": "n8n-nodes-base.googleTasks",
+      "typeVersion": 1,
+      "position": [
+        2780,
+        1120
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "task": "={{ $('IF List ID Matches').item.json.id }}",
+        "taskId": "={{ $json.id }}",
+        "updateFields": {
+          "title": "={{ $('Switch').item.json.message.content[\"New Name\"] }}"
+        }
+      },
+      "id": "7b93574b-8d9f-40ac-9aa6-ba06aadeb663",
+      "name": "Update Task",
+      "type": "n8n-nodes-base.googleTasks",
+      "typeVersion": 1,
+      "position": [
+        3300,
+        1400
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.content.Operation }}",
+                    "rightValue": "New Task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "243c697f-793e-4e9e-a468-0e78e7d19706"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "966d6731-85f7-4aac-9c02-abb6a5699d13",
+                    "leftValue": "={{ $json.message.content.Operation }}",
+                    "rightValue": "Delete Task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "29e71a7e-e2b9-4d8e-80f0-f55cacba3950",
+                    "leftValue": "={{ $json.message.content.Operation }}",
+                    "rightValue": "Get Task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dca2c52a-c658-45aa-b59e-92b887cb7afd",
+                    "leftValue": "={{ $json.message.content.Operation }}",
+                    "rightValue": "Get Many",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "420ad6e3-ea20-4769-b974-01fc618864af",
+                    "leftValue": "={{ $json.message.content.Operation }}",
+                    "rightValue": "Update Task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f4a9282c-fa6c-470a-8975-c1355321f3d2",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1000,
+        960
+      ],
+      "notesInFlow": true,
+      "notes": "0 New 1 Del 2 Get 3 Many"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "task": "={{ $('If List Matches').item.json.id }}",
+        "taskId": "={{ $json.id }}"
+      },
+      "id": "0802d802-63b7-42e0-92a1-80729d85c349",
+      "name": "Delete Task",
+      "type": "n8n-nodes-base.googleTasks",
+      "typeVersion": 1,
+      "position": [
+        3320,
+        580
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://tasks.googleapis.com/tasks/v1/users/@me/lists",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleTasksOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        320
+      ],
+      "id": "432d0246-45f0-404a-81f3-eafc21e35397",
+      "name": "Get List IDs",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ceff23c5-57b7-4320-a18a-c20ecd3679ea",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "={{ $('Switch').item.json.message.content[\"List Name\"].toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        320
+      ],
+      "id": "53c7d665-4635-4958-96e5-09741a9b2026",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items[0].json.items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1940,
+        320
+      ],
+      "id": "ed6db0f7-1433-4b78-9896-9199d7390511",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "url": "https://tasks.googleapis.com/tasks/v1/users/@me/lists",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleTasksOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2100,
+        620
+      ],
+      "id": "22b24075-01ef-4cf7-a60f-376b8ea78cdc",
+      "name": "Get List IDs1",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "task": "={{ $json.id }}",
+        "returnAll": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasks",
+      "typeVersion": 1,
+      "position": [
+        2900,
+        600
+      ],
+      "id": "d0a60b18-b5e2-4d83-9cba-8c91045ef3cf",
+      "name": "Google Tasks1",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items[0].json.items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2360,
+        620
+      ],
+      "id": "3d29606e-5cf5-42df-9118-25b7f1563ba0",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "task": "={{ $json.id }}",
+        "title": "={{ $('Switch').item.json.message.content[\"Task Name\"] }}",
+        "additionalFields": {
+          "dueDate": "={{ $('Switch').item.json.message.content[\"Due Date\"] }}",
+          "notes": "={{ $('Switch').item.json.message.content.Notes }}"
+        }
+      },
+      "id": "0de05cdc-5e66-40b4-a982-ed3ce0b97871",
+      "name": "Create Google Task",
+      "type": "n8n-nodes-base.googleTasks",
+      "typeVersion": 1,
+      "position": [
+        2560,
+        300
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "task": "={{ $('IF equal to List Name1').item.json.id }}",
+        "taskId": "={{ $json.id }}"
+      },
+      "id": "0c278628-0713-4170-82a7-5502bdc116f2",
+      "name": "Get a Task",
+      "type": "n8n-nodes-base.googleTasks",
+      "typeVersion": 1,
+      "position": [
+        3260,
+        820
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "task": "={{ $json.id }}",
+        "returnAll": true,
+        "additionalFields": {}
+      },
+      "id": "de7ef1a0-3495-4a4c-8589-d33c7ae8e3f3",
+      "name": "Get All Tasks1",
+      "type": "n8n-nodes-base.googleTasks",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        1420
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items[0].json.items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        1440
+      ],
+      "id": "b9586914-6167-431d-8b51-350f15597340",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items[0].json.items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2120,
+        1140
+      ],
+      "id": "eaedc665-3458-41b4-bdb8-ee2e6690d740",
+      "name": "Code5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2e65e4cf-09e7-4135-9d2c-d5334573309a",
+              "leftValue": "={{ $json.title.toLowerCase()}}",
+              "rightValue": "={{ $('Switch').item.json.message.content[\"List Name\"].toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        1140
+      ],
+      "id": "a4b1c4c4-b26c-4474-90b2-a70362efe8c3",
+      "name": "IF equal to List Name"
+    },
+    {
+      "parameters": {
+        "content": "## Update [task name] on  [List Name]",
+        "height": 240,
+        "width": 1760
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1760,
+        1380
+      ],
+      "typeVersion": 1,
+      "id": "9b10063e-fc0e-4925-8663-517d702ebec4",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Get all tasks from [List Name]",
+        "height": 220,
+        "width": 1720
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1700,
+        1080
+      ],
+      "typeVersion": 1,
+      "id": "e85fd38a-e7f6-4195-a932-d67266b5894d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "url": "https://tasks.googleapis.com/tasks/v1/users/@me/lists",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleTasksOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1900,
+        1140
+      ],
+      "id": "6e42deb9-1e92-455a-abfb-6b348740393c",
+      "name": "Get List IDs for All Tasks",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://tasks.googleapis.com/tasks/v1/users/@me/lists",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleTasksOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        1440
+      ],
+      "id": "5a241830-b67b-4d64-8072-aa331e0f983a",
+      "name": "Get List IDs for Update Tasks",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://tasks.googleapis.com/tasks/v1/users/@me/lists",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleTasksOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        860
+      ],
+      "id": "09c3cc0a-688c-435b-801a-8a3ed7a1e49a",
+      "name": "Get List IDs for Single Task",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items[0].json.items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2060,
+        860
+      ],
+      "id": "750fde5a-2db5-4f9d-b471-dffccb0ff5a1",
+      "name": "Code6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2e65e4cf-09e7-4135-9d2c-d5334573309a",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "={{ $('Switch').item.json.message.content[\"List Name\"].toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2300,
+        860
+      ],
+      "id": "aac4b390-fb06-473f-9322-9c0704caa48a",
+      "name": "IF equal to List Name1"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "task": "={{ $json.id }}",
+        "returnAll": true,
+        "additionalFields": {}
+      },
+      "id": "466652f4-6bc4-40f7-8f06-a53330d2d715",
+      "name": "Get All Tasks2",
+      "type": "n8n-nodes-base.googleTasks",
+      "typeVersion": 1,
+      "position": [
+        2580,
+        840
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "q9tgfcNagfkP4zlY",
+          "name": "Google Tasks account - myautomation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "991f7ad1-75d9-4b33-a12d-418855c09f85",
+              "leftValue": "={{ $('Switch').item.json.message.content[\"Task Name\"].toLowerCase() }}",
+              "rightValue": "={{ $json.title.toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        840
+      ],
+      "id": "2aa323ff-ddbb-4c68-85fa-bded5f2fa282",
+      "name": "If equal task name"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6888acc6-d0e8-4844-9d03-7725fd9c0fa9",
+              "name": "title",
+              "value": "={{ $json.title.toLowerCase() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2800,
+        840
+      ],
+      "id": "7b0bdc68-d8ad-40a0-ae10-9b8cb7c496ae",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2e65e4cf-09e7-4135-9d2c-d5334573309a",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "={{ $('Switch').item.json.message.content[\"List Name\"].toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2440,
+        1440
+      ],
+      "id": "ed57fe0b-109b-4487-bb85-6b8a19013518",
+      "name": "IF List ID Matches"
+    },
+    {
+      "parameters": {
+        "content": "## Get [single task name] from [list name]",
+        "height": 240,
+        "width": 1840
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1580,
+        800
+      ],
+      "typeVersion": 1,
+      "id": "29c9d9c2-e3fe-4ff3-aedf-ded59046d67f",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2cb3250e-3bcb-496a-acb7-62e97e91a8c5",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "={{ $('Switch').item.json.message.content[\"List Name\"].toLowerCase().replace(/\\blist\\b/i, \"\").trim()  }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2620,
+        620
+      ],
+      "id": "29fc3275-aeea-4464-95bf-47f2b0e9373e",
+      "name": "If List Matches"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "872c3f6a-1a5b-49cb-a34c-eafba17d1a5a",
+              "leftValue": "={{ $json.title.toLowerCase() }}",
+              "rightValue": "={{ $('Switch').item.json.message.content[\"Task Name\"].toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3100,
+        600
+      ],
+      "id": "6ed7a4ae-0b9f-4576-9cbc-db6cee469f43",
+      "name": "If Task Matches"
+    },
+    {
+      "parameters": {
+        "content": "## Delete [task name] from [list name]",
+        "height": 240,
+        "width": 1780
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1640,
+        520
+      ],
+      "typeVersion": 1,
+      "id": "f359fe85-2ed1-4dcb-b83f-8e580cd06915",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Create [task name] on [list name]",
+        "height": 220,
+        "width": 1260
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1560,
+        260
+      ],
+      "typeVersion": 1,
+      "id": "dafa5825-1cb0-41c7-ac41-36e2c4d3f8f9",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "991f7ad1-75d9-4b33-a12d-418855c09f85",
+              "leftValue": "={{ $('Switch').item.json.message.content[\"Original Task Name\"].toLowerCase() }}",
+              "rightValue": "={{ $json.title.toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3020,
+        1420
+      ],
+      "id": "141ff118-1921-4376-8831-e69b7a1205b1",
+      "name": "If task"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "076d67fc-7233-4321-8471-718907fa3669",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "76744c09-d2d4-4dd1-8ede-a2dd1c54c8f9",
+              "name": "notes",
+              "value": "={{ $json.notes }}",
+              "type": "string"
+            },
+            {
+              "id": "946b97c5-450a-4963-9bc9-8794fd453035",
+              "name": "due",
+              "value": "={{ $json.due }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3000,
+        1120
+      ],
+      "id": "7fe97a43-fa0c-400b-9b25-6976d86fa574",
+      "name": "Set Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n// Send the results back to the agent\nreturn {\n  results: items\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3220,
+        1120
+      ],
+      "id": "a02033eb-ee15-4eb6-9003-169a63c48eb9",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=The input data will come in as: {{ $json.message.text }}\n\nParse the user request, always output your answers in the following format:\n\n- Operation (Use either \"New Task\", \"Delete Task\", \"Update Task\", \"Get Task\", \"Get Many\", \"Create New List\" or \"Get Lists\")\n- Text (Pass the full text from the input data)\n- Task Name (Using the {{ $json.message.text }} come up with a task name, do not include the operation in the task name. Also if the input query states to \"Add\" you can remove that from the task name.)\n- Notes (Create a note based on the input data if it make sense)\n- Due Date (Parse the input data for due date, if not specified set the due date to 7 days from {{ $now }}.\n- List Name (Parse the input data to determine the proper list name, remove list from the list name unless the list name is specified in quotes)\n\nWhen operation is (Update Task) add the following field:\n- Task Name (parse the input data to specify the original task name)\n- New Name (what the task should be updated to)\n\nWhen operation is (Delete Task) filter out any words like remove or delete when passing the task name along.\n\nWhen operation is (Get Many) return all tasks including the ones past due. "
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "79e42e21-3b34-40d7-b6c8-158a71d10833",
+      "name": "OpenAI1",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.6,
+      "position": [
+        680,
+        1000
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        1000
+      ],
+      "id": "c3efe2d1-763b-460e-b3d4-6b0f85d6e904",
+      "name": "Telegram Trigger",
+      "webhookId": "5101384a-cfc4-46e4-b204-ba28ed52faee",
+      "credentials": {
+        "telegramApi": {
+          "id": "1BJlFrDYqATsl4yZ",
+          "name": "MCP - ved"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Get the output data and make a manner way response for the user. Here is the query of the user {{ $('Switch').item.json.message.content.Text }}\n\nHello,\n\nYour task {{ $('Switch').item.json.message.content.Text }}\nis created, deleted, etc., based on the task. Create a short and simple prompt for the user. \n\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        4220,
+        580
+      ],
+      "id": "5deb275c-b90f-4ad5-b1fd-c1a8f0b8ee34",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4200,
+        820
+      ],
+      "id": "b915d311-c23a-47b2-bdaa-aeb982e6782b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "00oHXEhh69yWCZ7s",
+          "name": "Open AI - Abhay Sir"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4620,
+        580
+      ],
+      "id": "185267ee-2633-4f36-93d1-a72c1cd5897d",
+      "name": "Telegram",
+      "webhookId": "46ffc2d4-b247-457e-b1fc-75846eca9612",
+      "credentials": {
+        "telegramApi": {
+          "id": "NgvzPzoPPOOfITvZ",
+          "name": "TASK - ved"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Get List IDs1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get List IDs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get List IDs for Single Task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get List IDs for All Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get List IDs for Update Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get List IDs": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create Google Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Tasks1": {
+      "main": [
+        [
+          {
+            "node": "If Task Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get List IDs1": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "If List Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Tasks1": {
+      "main": [
+        [
+          {
+            "node": "If task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "IF List ID Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code5": {
+      "main": [
+        [
+          {
+            "node": "IF equal to List Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF equal to List Name": {
+      "main": [
+        [
+          {
+            "node": "Get All Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get List IDs for All Tasks": {
+      "main": [
+        [
+          {
+            "node": "Code5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get List IDs for Update Tasks": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get List IDs for Single Task": {
+      "main": [
+        [
+          {
+            "node": "Code6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code6": {
+      "main": [
+        [
+          {
+            "node": "IF equal to List Name1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF equal to List Name1": {
+      "main": [
+        [
+          {
+            "node": "Get All Tasks2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Tasks2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If equal task name": {
+      "main": [
+        [
+          {
+            "node": "Get a Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "If equal task name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF List ID Matches": {
+      "main": [
+        [
+          {
+            "node": "Get All Tasks1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If List Matches": {
+      "main": [
+        [
+          {
+            "node": "Google Tasks1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Task Matches": {
+      "main": [
+        [
+          {
+            "node": "Delete Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If task": {
+      "main": [
+        [
+          {
+            "node": "Update Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Tasks": {
+      "main": [
+        [
+          {
+            "node": "Set Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Fields": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "OpenAI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Task": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Task": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a Task": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Task": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7852f215-1542-4577-a745-c2f07d340f9d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d1b6c29d9cc0dbb12453af674cdc408ce360217bf18b234abffaba62637fb22"
+  },
+  "id": "YbMn7UtBNPs1mRL2",
+  "tags": [
+    {
+      "createdAt": "2025-05-26T09:01:35.707Z",
+      "updatedAt": "2025-05-26T09:01:35.707Z",
+      "id": "AlX1LPpahe0rYYit",
+      "name": "ved"
+    }
+  ]
+}
